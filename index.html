@@ -1,1 +1,845 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>9 Días para Danna ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #0d0a1a;
+      --bg-card: rgba(28, 22, 48, 0.72);
+      --border-glow: rgba(243, 198, 119, 0.25);
+      --gold: #f3c677;
+      --rose: #f2849e;
+      --text-main: #f7f3eb;
+      --text-muted: #b8b0c8;
+      --locked-bg: rgba(18, 14, 32, 0.6);
+    }
 
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top, #1f163b 0%, var(--bg-deep) 65%);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    #starfield {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .badge-fecha {
+      display: inline-block;
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(243, 198, 119, 0.12);
+      border: 1px solid var(--border-glow);
+      color: var(--gold);
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 0.85rem;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 5vw, 3.1rem);
+      font-weight: 700;
+      background: linear-gradient(135deg, #fff6e5 0%, var(--gold) 55%, var(--rose) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.6rem;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 1rem;
+      max-width: 540px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    .grid-dias {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card-dia {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glow);
+      border-radius: 20px;
+      padding: 1.5rem;
+      backdrop-filter: blur(12px);
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 175px;
+    }
+
+    .card-dia.unlocked:hover {
+      transform: translateY(-5px);
+      border-color: var(--gold);
+      box-shadow: 0 12px 30px rgba(243, 198, 119, 0.15);
+    }
+
+    .card-dia.locked {
+      background: var(--locked-bg);
+      border-color: rgba(255, 255, 255, 0.07);
+      cursor: not-allowed;
+      opacity: 0.72;
+    }
+
+    .card-dia.final-day {
+      border-color: rgba(242, 132, 158, 0.45);
+      background: linear-gradient(145deg, rgba(45, 22, 54, 0.85), rgba(24, 18, 44, 0.85));
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .dia-num {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--gold);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .estado-icon { font-size: 1.25rem; }
+
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.35rem;
+      margin-bottom: 0.4rem;
+      color: var(--text-main);
+    }
+
+    .card-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 5, 15, 0.86);
+      backdrop-filter: blur(10px);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      overflow-y: auto;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .modal-box {
+      background: #17122b;
+      border: 1px solid var(--border-glow);
+      border-radius: 24px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 2rem;
+      position: relative;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .btn-cerrar {
+      position: sticky;
+      top: 0;
+      float: right;
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: var(--text-main);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-cerrar:hover { background: rgba(242, 132, 158, 0.3); }
+
+    .modal-fecha {
+      color: var(--gold);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.4rem;
+    }
+
+    .modal-titulo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.9rem;
+      margin-bottom: 1.25rem;
+      color: #fff6e5;
+    }
+
+    .carta-texto {
+      font-size: 1.03rem;
+      line-height: 1.8;
+      color: #eae4f2;
+      white-space: pre-line;
+      margin-bottom: 1.25rem;
+    }
+
+    .vinilo-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.2rem;
+      margin: 1.2rem 0;
+    }
+
+    .vinilo {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: repeating-radial-gradient(#111 0, #111 4px, #222 5px, #111 6px);
+      border: 4px solid #2d2647;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: spin 9s linear infinite;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    }
+
+    .vinilo-centro {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), var(--rose));
+      border: 3px solid #17122b;
+    }
+
+    .polaroid-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1.2rem;
+      margin-top: 1rem;
+    }
+
+    .polaroid-card {
+      perspective: 1000px;
+      height: 270px;
+      cursor: pointer;
+    }
+
+    .polaroid-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.7s;
+      transform-style: preserve-3d;
+    }
+
+    .polaroid-card.flipped .polaroid-inner { transform: rotateY(180deg); }
+
+    .polaroid-front, .polaroid-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 14px;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .polaroid-front {
+      background: #f9f6f0;
+      color: #1e192b;
+    }
+
+    .polaroid-front img {
+      width: 100%;
+      height: 195px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+
+    .polaroid-caption {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.92rem;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .polaroid-back {
+      background: linear-gradient(145deg, #271e47, #1b1433);
+      border: 1px solid var(--gold);
+      transform: rotateY(180deg);
+      justify-content: center;
+      text-align: center;
+      padding: 1.2rem;
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+
+    .poema-box {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.15rem;
+      line-height: 1.9;
+      text-align: center;
+      color: #fff3dc;
+      padding: 1.5rem;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 16px;
+      border-left: 3px solid var(--gold);
+      white-space: pre-line;
+      margin-bottom: 1.25rem;
+    }
+
+    .trivia-opcion {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 0.85rem 1rem;
+      margin: 0.5rem 0;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .trivia-opcion:hover { border-color: var(--gold); background: rgba(243, 198, 119, 0.1); }
+    .trivia-opcion.correcta { background: rgba(72, 187, 120, 0.25); border-color: #48bb78; }
+    .trivia-opcion.incorrecta { background: rgba(245, 101, 101, 0.25); border-color: #f56565; }
+
+    .cupon-premio {
+      margin-top: 1.2rem;
+      padding: 1.3rem;
+      border: 2px dashed var(--gold);
+      border-radius: 16px;
+      text-align: center;
+      background: rgba(243, 198, 119, 0.08);
+      display: none;
+    }
+
+    .estrellas-lista {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: center;
+      margin: 1.2rem 0;
+    }
+
+    .btn-estrella {
+      background: rgba(243, 198, 119, 0.14);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 0.6rem 1rem;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: 0.25s;
+    }
+
+    .btn-estrella:hover, .btn-estrella.activa {
+      background: var(--gold);
+      color: #140f26;
+      font-weight: 600;
+    }
+
+    .estrella-detalle {
+      min-height: 80px;
+      padding: 1.1rem;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 14px;
+      text-align: center;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    .countdown-box {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin: 1.5rem 0;
+      text-align: center;
+    }
+
+    .time-unit {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-glow);
+      border-radius: 14px;
+      padding: 0.9rem 1.1rem;
+      min-width: 74px;
+    }
+
+    .time-unit span {
+      display: block;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.7rem;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .embed-frame {
+      width: 100%;
+      border-radius: 14px;
+      border: none;
+      margin-top: 0.5rem;
+    }
+
+    video {
+      width: 100%;
+      border-radius: 16px;
+      margin-top: 1rem;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #261d45;
+      border: 1px solid var(--gold);
+      color: var(--text-main);
+      padding: 0.75rem 1.3rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .toast.show { opacity: 1; }
+
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+    @keyframes fadeIn { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
+  </style>
+</head>
+<body>
+  <canvas id="starfield"></canvas>
+
+  <div class="container">
+    <header>
+      <div class="badge-fecha">7 al 15 de Diciembre</div>
+      <h1 id="titulo-principal">9 Días hasta tu Cumpleaños, Danna</h1>
+      <p class="subtitle" id="subtitulo-principal">
+        Un pequeño detalle por día mientras llega el 15 de diciembre para celebrarte como mereces.
+      </p>
+    </header>
+
+    <main class="grid-dias" id="grid-dias"></main>
+  </div>
+
+  <div class="modal-overlay" id="modal">
+    <div class="modal-box">
+      <button class="btn-cerrar" id="btn-cerrar" aria-label="Cerrar">×</button>
+      <div class="modal-fecha" id="modal-fecha"></div>
+      <h2 class="modal-titulo" id="modal-titulo"></h2>
+      <div id="modal-cuerpo"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURACIÓN DE LOS 9 DÍAS
+    // =========================================================================
+    const CONFIG_GENERAL = {
+      nombrePareja: "Danna",
+      titulo: "9 Días hasta tu Cumpleaños, Danna",
+      subtitulo: "Un pequeño detalle por día mientras llega el 15 de diciembre para celebrarte como mereces."
+    };
+
+    const DIAS = [
+      {
+        dia: 1,
+        fecha: "2026-12-07",
+        etiquetaFecha: "7 de Diciembre · Día 1",
+        titulo: "Para empezar esta semana, Danna",
+        resumen: "Unas palabras desde el corazón y una canción para abrir tu cuenta regresiva.",
+        tipo: "poema",
+        listo: true,
+        mensaje: "Hoy empieza la cuenta regresiva para celebrar tu vida. Quise abrir este primer día recordándote lo mucho que vales y lo orgulloso que estoy de caminar a tu lado:",
+        poema: `"No, no voy a rendirme contigo. Vales la pena. Eres suficiente. Voy a aprender a amarte y a cuidarte. Vamos a sanar todo lo que está roto. No voy a aprovecharme de tu amor ni de tu bondad. Te respetaré, te amaré tal como eres y nunca esconderé lo que siento por ti. Estaré orgulloso de amarte y de que todos lo sepan."`,
+        embedUrl: "https://www.youtube.com/embed/vk1fPkiAXp0"
+      },
+      {
+        dia: 2,
+        fecha: "2026-12-08",
+        etiquetaFecha: "8 de Diciembre · Día 2",
+        titulo: "Una melodía con historia",
+        resumen: "Una canción que siempre me lleva directo a ti.",
+        tipo: "musica",
+        listo: false,
+        mensaje: "",
+        embedUrl: ""
+      },
+      {
+        dia: 3,
+        fecha: "2026-12-09",
+        etiquetaFecha: "9 de Diciembre · Día 3",
+        titulo: "Cápsula de recuerdos",
+        resumen: "Instantes guardados que quiero revivir contigo.",
+        tipo: "polaroid",
+        listo: false,
+        fotos: []
+      },
+      {
+        dia: 4,
+        fecha: "2026-12-10",
+        etiquetaFecha: "10 de Diciembre · Día 4",
+        titulo: "Palabras que se quedan",
+        resumen: "Un poema guardado para leer despacio.",
+        tipo: "poema",
+        listo: false,
+        mensaje: "",
+        poema: "",
+        embedUrl: ""
+      },
+      {
+        dia: 5,
+        fecha: "2026-12-11",
+        etiquetaFecha: "11 de Diciembre · Día 5",
+        titulo: "¿Qué tanto nos conocemos?",
+        resumen: "Un pequeño reto con recompensa incluida.",
+        tipo: "trivia",
+        listo: false,
+        pregunta: "",
+        opciones: [],
+        cuponTitulo: "",
+        cuponDetalle: ""
+      },
+      {
+        dia: 6,
+        fecha: "2026-12-12",
+        etiquetaFecha: "12 de Diciembre · Día 6",
+        titulo: "Constelación de detalles",
+        resumen: "Toca cada estrella para descubrir lo que admiro de ti.",
+        tipo: "estrellas",
+        listo: false,
+        estrellas: []
+      },
+      {
+        dia: 7,
+        fecha: "2026-12-13",
+        etiquetaFecha: "13 de Diciembre · Día 7",
+        titulo: "Sobre cerrado",
+        resumen: "Una carta más profunda sobre nosotros.",
+        tipo: "carta",
+        listo: false,
+        mensaje: "",
+        embedUrl: ""
+      },
+      {
+        dia: 8,
+        fecha: "2026-12-14",
+        etiquetaFecha: "14 de Diciembre · Día 8",
+        titulo: "La víspera",
+        resumen: "A pocas horas de tu día especial.",
+        tipo: "vispera",
+        listo: false,
+        mensaje: "",
+        audioUrl: ""
+      },
+      {
+        dia: 9,
+        fecha: "2026-12-15",
+        etiquetaFecha: "15 de Diciembre · ¡Feliz Cumpleaños, Danna!",
+        titulo: "Tu gran día",
+        resumen: "La sorpresa final preparada para ti.",
+        tipo: "video_final",
+        listo: false,
+        mensaje: "",
+        videoUrl: ""
+      }
+    ];
+
+    // =========================================================================
+    // MOTOR DE FECHAS (HORA COLOMBIA UTC-5) Y RENDERIZADO
+    // =========================================================================
+    const MODO_PREVIEW = new URLSearchParams(window.location.search).get('preview') === 'true';
+
+    function obtenerFechaColombia() {
+      return new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'America/Bogota',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).format(new Date());
+    }
+
+    const hoy = obtenerFechaColombia();
+    const grid = document.getElementById('grid-dias');
+    const modal = document.getElementById('modal');
+    const toast = document.getElementById('toast');
+
+    document.getElementById('titulo-principal').textContent = CONFIG_GENERAL.titulo;
+    document.getElementById('subtitulo-principal').textContent = CONFIG_GENERAL.subtitulo;
+
+    function mostrarToast(texto) {
+      toast.textContent = texto;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3200);
+    }
+
+    function renderizarTarjetas() {
+      grid.innerHTML = '';
+      DIAS.forEach(item => {
+        const desbloqueadoPorFecha = hoy >= item.fecha;
+        const accesible = MODO_PREVIEW || (desbloqueadoPorFecha && item.listo);
+
+        const card = document.createElement('article');
+        card.className = `card-dia ${accesible ? 'unlocked' : 'locked'} ${item.dia === 9 ? 'final-day' : ''}`;
+
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <span class="dia-num">Día ${item.dia} · ${item.fecha.slice(8, 10)} Dic</span>
+              <span class="estado-icon">${accesible ? (item.dia === 9 ? '🎂' : '✨') : '🔒'}</span>
+            </div>
+            <h3 class="card-title">${accesible ? item.titulo : 'Sorpresa bloqueada'}</h3>
+          </div>
+          <p class="card-desc">
+            ${accesible ? item.resumen : `Disponible el ${item.fecha.slice(8, 10)} de diciembre`}
+          </p>
+        `;
+
+        card.addEventListener('click', () => {
+          if (!accesible) {
+            mostrarToast(`Este recuerdo se abrirá el ${item.fecha.slice(8, 10)} de diciembre ✨`);
+            return;
+          }
+          abrirModal(item);
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    function abrirModal(item) {
+      document.getElementById('modal-fecha').textContent = item.etiquetaFecha;
+      document.getElementById('modal-titulo').textContent = item.titulo;
+      const cuerpo = document.getElementById('modal-cuerpo');
+      cuerpo.innerHTML = '';
+
+      if (item.tipo === 'carta') {
+        cuerpo.innerHTML = `
+          <p class="carta-texto">${item.mensaje || 'Contenido en preparación...'}</p>
+          ${item.embedUrl ? `<iframe class="embed-frame" height="230" src="${item.embedUrl}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>` : ''}
+        `;
+      }
+
+      if (item.tipo === 'musica') {
+        cuerpo.innerHTML = `
+          <div class="vinilo-wrap">
+            <div class="vinilo"><div class="vinilo-centro"></div></div>
+          </div>
+          <p class="carta-texto">${item.mensaje || 'Aquí irá la historia de esta canción...'}</p>
+          ${item.embedUrl ? `<iframe class="embed-frame" height="230" src="${item.embedUrl}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>` : ''}
+        `;
+      }
+
+      if (item.tipo === 'polaroid') {
+        const fotosHtml = (item.fotos.length ? item.fotos : [
+          { img: '', titulo: 'Foto de ejemplo', historia: 'Toca la tarjeta para leer el recuerdo detrás de esta foto.' }
+        ]).map(f => `
+          <div class="polaroid-card" onclick="this.classList.toggle('flipped')">
+            <div class="polaroid-inner">
+              <div class="polaroid-front">
+                ${f.img ? `<img src="${f.img}" alt="${f.titulo}">` : `<div style="height:195px;background:#e5dfd3;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#555;">Imagen</div>`}
+                <div class="polaroid-caption">${f.titulo}</div>
+              </div>
+              <div class="polaroid-back">
+                <p>${f.historia}</p>
+              </div>
+            </div>
+          </div>
+        `).join('');
+        cuerpo.innerHTML = `<p style="color:var(--text-muted);font-size:0.9rem;">Toca cada foto para voltearla:</p><div class="polaroid-grid">${fotosHtml}</div>`;
+      }
+
+      if (item.tipo === 'poema') {
+        cuerpo.innerHTML = `
+          ${item.mensaje ? `<p class="carta-texto">${item.mensaje}</p>` : ''}
+          <div class="poema-box">${item.poema || 'Aquí irá el poema...'}</div>
+          ${item.embedUrl ? `<iframe class="embed-frame" height="230" src="${item.embedUrl}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>` : ''}
+        `;
+      }
+
+      if (item.tipo === 'trivia') {
+        const opciones = item.opciones.length ? item.opciones : [
+          { texto: "Opción de ejemplo A", correcta: true },
+          { texto: "Opción de ejemplo B", correcta: false }
+        ];
+        cuerpo.innerHTML = `
+          <p class="carta-texto" style="margin-bottom:1rem;">${item.pregunta || 'Pregunta sobre nosotros...'}</p>
+          <div id="opciones-trivia"></div>
+          <div class="cupon-premio" id="cupon-premio">
+            <h3 style="color:var(--gold);margin-bottom:0.4rem;">🎟️ ${item.cuponTitulo || 'Cupón Especial'}</h3>
+            <p>${item.cuponDetalle || 'Válido por una cita o plan juntos.'}</p>
+          </div>
+        `;
+        const contOp = cuerpo.querySelector('#opciones-trivia');
+        opciones.forEach(op => {
+          const btn = document.createElement('button');
+          btn.className = 'trivia-opcion';
+          btn.textContent = op.texto;
+          btn.onclick = () => {
+            if (op.correcta) {
+              btn.classList.add('correcta');
+              cuerpo.querySelector('#cupon-premio').style.display = 'block';
+            } else {
+              btn.classList.add('incorrecta');
+              mostrarToast('¡Casi! Intenta con otra opción 💫');
+            }
+          };
+          contOp.appendChild(btn);
+        });
+      }
+
+      if (item.tipo === 'estrellas') {
+        const estrellas = item.estrellas.length ? item.estrellas : [
+          { etiqueta: "✨ Estrella 1", texto: "Aquí aparecerá una razón especial al tocar cada estrella." }
+        ];
+        cuerpo.innerHTML = `
+          <div class="estrellas-lista" id="lista-estrellas"></div>
+          <div class="estrella-detalle" id="detalle-estrella">Toca una estrella para leer su mensaje ✨</div>
+        `;
+        const lista = cuerpo.querySelector('#lista-estrellas');
+        const detalle = cuerpo.querySelector('#detalle-estrella');
+        estrellas.forEach(est => {
+          const b = document.createElement('button');
+          b.className = 'btn-estrella';
+          b.textContent = est.etiqueta;
+          b.onclick = () => {
+            lista.querySelectorAll('.btn-estrella').forEach(x => x.classList.remove('activa'));
+            b.classList.add('activa');
+            detalle.textContent = est.texto;
+          };
+          lista.appendChild(b);
+        });
+      }
+
+      if (item.tipo === 'vispera') {
+        cuerpo.innerHTML = `
+          <p class="carta-texto">${item.mensaje || 'Falta muy poco para medianoche...'}</p>
+          <div class="countdown-box" id="countdown-box"></div>
+          ${item.audioUrl ? `<audio controls style="width:100%;margin-top:1rem;" src="${item.audioUrl}"></audio>` : ''}
+        `;
+        iniciarCuentaRegresiva(cuerpo.querySelector('#countdown-box'));
+      }
+
+      if (item.tipo === 'video_final') {
+        cuerpo.innerHTML = `
+          <p class="carta-texto">${item.mensaje || '¡Feliz cumpleaños!'}</p>
+          ${item.videoUrl
+            ? (item.videoUrl.endsWith('.mp4')
+                ? `<video controls playsinline src="${item.videoUrl}"></video>`
+                : `<iframe class="embed-frame" height="360" src="${item.videoUrl}" allowfullscreen></iframe>`)
+            : `<p style="margin-top:1rem;color:var(--gold);">Aquí irá tu video de felicitaciones del 15.</p>`
+          }
+        `;
+      }
+
+      modal.classList.add('active');
+    }
+
+    function iniciarCuentaRegresiva(contenedor) {
+      const objetivo = new Date('2026-12-15T00:00:00-05:00').getTime();
+      function actualizar() {
+        const ahora = Date.now();
+        const diff = Math.max(0, objetivo - ahora);
+        const h = Math.floor(diff / (1000 * 60 * 60));
+        const m = Math.floor((diff / (1000 * 60)) % 60);
+        const s = Math.floor((diff / 1000) % 60);
+        contenedor.innerHTML = `
+          <div class="time-unit"><span>${String(h).padStart(2, '0')}</span>Horas</div>
+          <div class="time-unit"><span>${String(m).padStart(2, '0')}</span>Min</div>
+          <div class="time-unit"><span>${String(s).padStart(2, '0')}</span>Seg</div>
+        `;
+      }
+      actualizar();
+      const timer = setInterval(() => {
+        if (!modal.classList.contains('active')) return clearInterval(timer);
+        actualizar();
+      }, 1000);
+    }
+
+    document.getElementById('btn-cerrar').onclick = () => modal.classList.remove('active');
+    modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('active'); };
+
+    const canvas = document.getElementById('starfield');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+    function initStars() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      stars = Array.from({ length: 85 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.5 + 0.3,
+        a: Math.random(),
+        d: (Math.random() * 0.015) + 0.005
+      }));
+    }
+    function drawStars() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      stars.forEach(s => {
+        s.a += s.d;
+        if (s.a > 1 || s.a < 0.15) s.d *= -1;
+        ctx.fillStyle = `rgba(255, 244, 214, ${s.a})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      requestAnimationFrame(drawStars);
+    }
+    window.addEventListener('resize', initStars);
+    initStars();
+    drawStars();
+
+    renderizarTarjetas();
+  </script>
+</body>
+</html>
