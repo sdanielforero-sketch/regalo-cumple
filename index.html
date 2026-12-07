@@ -516,15 +516,27 @@
         audioUrl: "assets/dia2-audio.mp3",
         embedUrl: "https://open.spotify.com/embed/track/0qi4b1l0eT3jpzeNHeFXDT?utm_source=generator"
       },
-      {
+{
         dia: 3,
         fecha: "2026-12-09",
         etiquetaFecha: "9 de Diciembre · Día 3",
-        titulo: "Cápsula de recuerdos",
-        resumen: "Instantes guardados que quiero revivir contigo.",
+        titulo: "Ella es Dana ✨",
+        resumen: "Diez instantes tuyos y lo que significas para mí.",
         tipo: "polaroid",
-        listo: false,
-        fotos: []
+        listo: true,
+        mensaje: "Ella es Dana, la mujer que más me encanta ante toda mi vida, la que me da fuerza y cariño. Aquí con una mirada me enloquece, aquí con un toque o solo pelo me estremece. Ella es aquella que para mí es todo en ella, es mi tutti frutti, es mi salzrica. Ella es Dana.",
+        fotos: [
+          { img: "assets/dia3-foto1.jpg", titulo: "Esa mirada ✨", historia: "Aquí con una mirada me enloquece." },
+          { img: "assets/dia3-foto2.jpg", titulo: "Mi sonrisa favorita", historia: "La mujer que me llena de alegría con cada gesto." },
+          { img: "assets/dia3-foto3.jpg", titulo: "Tu energía", historia: "La que me da fuerza y cariño todos los días." },
+          { img: "assets/dia3-foto4.jpg", titulo: "Sin filtros", historia: "Hasta en los días más largos sigues siendo mi persona favorita." },
+          { img: "assets/dia3-foto5.jpg", titulo: "Mi tutti frutti", historia: "Con todo tu estilo y esa forma única de ser." },
+          { img: "assets/dia3-foto6.jpg", titulo: "Mi salzrica", historia: "La mezcla perfecta de dulzura y locura." },
+          { img: "assets/dia3-foto7.jpg", titulo: "Siempre tú", historia: "Con un toque o solo un gesto me estremeces." },
+          { img: "assets/dia3-foto8.jpg", titulo: "Impresionante", historia: "La mujer que más me encanta ante toda mi vida." },
+          { img: "assets/dia3-foto9.jpg", titulo: "En blanco y negro", historia: "Porque no hace falta color para que brilles." },
+          { img: "assets/dia3-foto10.jpg", titulo: "Ella es Dana ❤️", historia: "Aquella que para mí es todo en ella." }
+        ]
       },
       {
         dia: 4,
@@ -682,13 +694,11 @@
       }
 
       if (item.tipo === 'polaroid') {
-        const fotosHtml = (item.fotos.length ? item.fotos : [
-          { img: '', titulo: 'Foto de ejemplo', historia: 'Toca la tarjeta para leer el recuerdo detrás de esta foto.' }
-        ]).map(f => `
+        const fotosHtml = item.fotos.map(f => `
           <div class="polaroid-card" onclick="this.classList.toggle('flipped')">
             <div class="polaroid-inner">
               <div class="polaroid-front">
-                ${f.img ? `<img src="${f.img}" alt="${f.titulo}">` : `<div style="height:195px;background:#e5dfd3;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#555;">Imagen</div>`}
+                <img src="${f.img}" alt="${f.titulo}" style="object-position: center top;">
                 <div class="polaroid-caption">${f.titulo}</div>
               </div>
               <div class="polaroid-back">
@@ -697,7 +707,11 @@
             </div>
           </div>
         `).join('');
-        cuerpo.innerHTML = `<p style="color:var(--text-muted);font-size:0.9rem;">Toca cada foto para voltearla:</p><div class="polaroid-grid">${fotosHtml}</div>`;
+        cuerpo.innerHTML = `
+          ${item.mensaje ? `<div class="poema-box" style="font-style: normal; font-size: 1.05rem; line-height: 1.75; margin-bottom: 1.25rem;">${item.mensaje}</div>` : ''}
+          <p style="color:var(--text-muted);font-size:0.9rem;text-align:center;">Toca cada foto para voltearla ✨</p>
+          <div class="polaroid-grid" style="grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));">${fotosHtml}</div>
+        `;
       }
 
       if (item.tipo === 'poema') {
