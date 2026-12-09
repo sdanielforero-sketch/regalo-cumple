@@ -578,19 +578,13 @@ cada vez que sonreías.`,
         fecha: "2026-12-11",
         etiquetaFecha: "11 de Diciembre · Día 5",
         titulo: "Melodía Encantada ",
-        resumen: "Toca las teclas luminosas y llenate de música esta noche.",
+        resumen: "Sigue las teclas luminosas para desbloquear nuestra canción.",
         tipo: "piano",
         listo: true,
-        mensaje: "Como se siente la vida al estar juntos, dale play a la canción y toca o desliza tus dedos sobre las teclas del piano:",
+        mensaje: "Sigue las fichas luminosas para tocar la canción. Cuando completes la melodía,tendras una sorpresa:",
         embedUrl: "https://www.youtube.com/embed/-9l5t3MWss8",
-        frases: [
-          "«Tus ojos me llevan lentamente al sol...»",
-          "«Y es por ti que late mi corazón...»",
-          "«Y es por ti que brillan mis ojos hoy...»",
-          "«Tú controlas toda mi verdad...»"
-        ],
         regaloTitulo: "Vale por una noche mágica juntos ✨",
-        regaloDetalle: "Canjeable por nuestra próxima cita especial: música, buena comida y todo mi tiempo solo para ti."
+        regaloDetalle: "Canjeable por un dia especial: música, buena comida y todo mi tiempo solo para ti."
       },
       {
         dia: 6,
@@ -760,10 +754,9 @@ cada vez que sonreías.`,
      if (item.tipo === 'piano') {
         cuerpo.innerHTML = `
           <p class="carta-texto">${item.mensaje || ''}</p>
-          ${item.embedUrl ? `<iframe class="embed-frame" height="200" src="${item.embedUrl}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>` : ''}
-          <div style="margin-top: 1.2rem; text-align: center;">
+          <div style="margin-top: 1rem; text-align: center;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem; font-size: 0.85rem; color: var(--gold);">
-              <span>🎹 Armonía mágica</span>
+              <span>🎹 Progreso de la melodía</span>
               <span id="piano-porcentaje">0%</span>
             </div>
             <div style="width: 100%; height: 8px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; margin-bottom: 0.85rem;">
@@ -771,15 +764,18 @@ cada vez que sonreías.`,
             </div>
 
             <div style="border-radius: 16px; overflow: hidden; border: 1px solid rgba(243, 198, 119, 0.35); background: #080714;">
-              <canvas id="piano-canvas" style="width: 100%; height: 145px; display: block; background: radial-gradient(circle at bottom, #1b1538 0%, #070612 100%);"></canvas>
-              <div id="piano-teclado" style="position: relative; height: 125px; user-select: none; touch-action: none; background: #110d24;"></div>
+              <canvas id="piano-canvas" style="width: 100%; height: 195px; display: block; background: radial-gradient(circle at bottom, #1b1538 0%, #070612 100%);"></canvas>
+              <div id="piano-teclado" style="position: relative; height: 120px; user-select: none; touch-action: none; background: #110d24;"></div>
             </div>
 
-            <div id="piano-frase" style="min-height: 28px; margin-top: 0.75rem; font-family: 'Playfair Display', serif; font-style: italic; color: #f7dfb0; font-size: 1.05rem;">
-              Toca las teclas o desliza tu dedo para crear chispas de música ✨
+            <div id="piano-frase" style="min-height: 30px; margin-top: 0.75rem; font-family: 'Playfair Display', serif; font-style: italic; color: #f7dfb0; font-size: 1.08rem;">
+              Toca la tecla iluminada para empezar ✨
             </div>
-            <button id="btn-piano-auto" class="btn-estrella" style="margin-top: 0.65rem;">✨ Tocar melodía mágica</button>
+            <button id="btn-piano-reiniciar" class="btn-estrella" style="margin-top: 0.55rem; display: none;">🔄 Volver a tocar melodía</button>
           </div>
+
+          <div id="piano-reproductor" style="margin-top: 1.2rem;"></div>
+
           <div class="cupon-premio" id="cupon-piano">
             <h3 style="color: var(--gold); margin-bottom: 0.45rem;">${item.regaloTitulo || '✨ Sorpresa Desbloqueada'}</h3>
             <p style="line-height: 1.6;">${item.regaloDetalle || ''}</p>
@@ -793,11 +789,12 @@ cada vez que sonreías.`,
           const barra = cuerpo.querySelector('#piano-barra');
           const txtPct = cuerpo.querySelector('#piano-porcentaje');
           const txtFrase = cuerpo.querySelector('#piano-frase');
+          const reproductor = cuerpo.querySelector('#piano-reproductor');
           const cupon = cuerpo.querySelector('#cupon-piano');
-          const btnAuto = cuerpo.querySelector('#btn-piano-auto');
+          const btnReiniciar = cuerpo.querySelector('#btn-piano-reiniciar');
 
           canvasP.width = canvasP.offsetWidth || 540;
-          canvasP.height = 145;
+          canvasP.height = 195;
 
           const blancas = [
             { nota: 'Do', freq: 261.63 },
@@ -822,14 +819,48 @@ cada vez que sonreías.`,
             { pos: 8, freq: 622.25 }
           ];
 
-          let audioCtx = null;
-          let energia = 0;
-          let particulas = [];
-          let presionando = false;
-          let ultimaTecla = null;
-          let autoTimer = null;
+          // Coro de "Es Por Ti" (Juanes) adaptado a teclas blancas
+          const melodia = [
+            { k: 4, silaba: 'Y', verso: '«Y...' },
+            { k: 7, silaba: 'es', verso: '«Y es...' },
+            { k: 6, silaba: 'por', verso: '«Y es por...' },
+            { k: 4, silaba: 'ti', verso: '«Y es por ti...»' },
 
-          function tocarNota(freq) {
+            { k: 4, silaba: 'que', verso: '«...que...' },
+            { k: 5, silaba: 'la-', verso: '«...que la-...' },
+            { k: 6, silaba: '-te', verso: '«...que late...' },
+            { k: 7, silaba: 'mi', verso: '«...que late mi...' },
+            { k: 6, silaba: 'co-', verso: '«...que late mi co-...' },
+            { k: 5, silaba: '-ra-', verso: '«...que late mi cora-...' },
+            { k: 4, silaba: '-zón', verso: '«...que late mi corazón...»' },
+
+            { k: 4, silaba: 'Y', verso: '«Y...' },
+            { k: 7, silaba: 'es', verso: '«Y es...' },
+            { k: 6, silaba: 'por', verso: '«Y es por...' },
+            { k: 4, silaba: 'ti', verso: '«Y es por ti...»' },
+
+            { k: 4, silaba: 'que', verso: '«...que...' },
+            { k: 5, silaba: 'bri-', verso: '«...que bri-...' },
+            { k: 6, silaba: '-llan', verso: '«...que brillan...' },
+            { k: 7, silaba: 'mis', verso: '«...que brillan mis...' },
+            { k: 6, silaba: 'o-', verso: '«...que brillan mis o-...' },
+            { k: 5, silaba: '-jos', verso: '«...que brillan mis ojos...' },
+            { k: 4, silaba: 'hoy', verso: '«...que brillan mis ojos hoy...»' },
+
+            { k: 4, silaba: 'Y', verso: '«Y...' },
+            { k: 9, silaba: 'es', verso: '«Y es...' },
+            { k: 8, silaba: 'por', verso: '«Y es por...' },
+            { k: 7, silaba: 'ti ❤️', verso: '«¡Y es por ti! ❤️»' }
+          ];
+
+          let audioCtx = null;
+          let pasoActual = 0;
+          let desplazY = 0;
+          let completado = false;
+          let particulas = [];
+          const teclasBlancasEl = [];
+
+          function tocarNota(freq, duracion = 1.1) {
             try {
               if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
               if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -844,8 +875,8 @@ cada vez que sonreías.`,
               osc2.frequency.setValueAtTime(freq * 2, ahora);
 
               gain.gain.setValueAtTime(0.001, ahora);
-              gain.gain.exponentialRampToValueAtTime(0.22, ahora + 0.015);
-              gain.gain.exponentialRampToValueAtTime(0.0008, ahora + 1.15);
+              gain.gain.exponentialRampToValueAtTime(0.24, ahora + 0.015);
+              gain.gain.exponentialRampToValueAtTime(0.0008, ahora + duracion);
 
               osc1.connect(gain);
               osc2.connect(gain);
@@ -853,157 +884,207 @@ cada vez que sonreías.`,
 
               osc1.start(ahora);
               osc2.start(ahora);
-              osc1.stop(ahora + 1.2);
-              osc2.stop(ahora + 1.2);
+              osc1.stop(ahora + duracion + 0.05);
+              osc2.stop(ahora + duracion + 0.05);
             } catch (e) {}
           }
 
-          function lanzarMagia(xRatio, esNegra) {
+          function lanzarChispas(xRatio, colorPrincipal) {
             const x = xRatio * canvasP.width;
-            const colores = esNegra ? ['#c084fc', '#60a5fa'] : ['#f3c677', '#fde68a', '#f2849e'];
+            const colores = [colorPrincipal, '#f3c677', '#ffffff', '#c084fc'];
             const simbolos = ['♪', '♫', '✨', '✦'];
 
-            for (let i = 0; i < 8; i++) {
+            for (let i = 0; i < 11; i++) {
               particulas.push({
-                x: x + (Math.random() - 0.5) * 18,
-                y: canvasP.height - 6,
-                vx: (Math.random() - 0.5) * 2.4,
-                vy: -(Math.random() * 2.8 + 1.4),
+                x: x + (Math.random() - 0.5) * 20,
+                y: canvasP.height - 14,
+                vx: (Math.random() - 0.5) * 3,
+                vy: -(Math.random() * 3.4 + 1.6),
                 vida: 1,
                 color: colores[i % colores.length],
-                texto: i === 0 ? simbolos[Math.floor(Math.random() * simbolos.length)] : null
+                texto: i < 2 ? simbolos[Math.floor(Math.random() * simbolos.length)] : null
               });
-            }
-
-            if (energia < 100) {
-              energia = Math.min(100, energia + 6.5);
-              const pct = Math.floor(energia);
-              barra.style.width = pct + '%';
-              txtPct.textContent = pct + '%';
-
-              const frases = item.frases || [];
-              if (frases.length) {
-                const idx = Math.min(frases.length - 1, Math.floor((energia / 100) * frases.length));
-                txtFrase.textContent = frases[idx];
-              }
-
-              if (energia >= 100) {
-                cupon.style.display = 'block';
-                txtFrase.style.color = 'var(--gold)';
-                txtFrase.textContent = '✨ ¡Melodía completa! Mira tu regalo abajo ✨';
-              }
             }
           }
 
+          function actualizarGuiaTeclas() {
+            teclasBlancasEl.forEach((el, idx) => {
+              const esObjetivo = !completado && melodia[pasoActual] && melodia[pasoActual].k === idx;
+              if (esObjetivo) {
+                el.style.background = 'linear-gradient(180deg, #fef08a 0%, #f3c677 100%)';
+                el.style.boxShadow = 'inset 0 0 14px rgba(243, 198, 119, 0.9), 0 0 12px rgba(243, 198, 119, 0.6)';
+                el.style.color = '#1b112c';
+              } else {
+                el.style.background = 'linear-gradient(180deg, #fffdf9 0%, #eae2d3 100%)';
+                el.style.boxShadow = 'inset 0 -4px 6px rgba(0,0,0,0.18)';
+                el.style.color = '#6e657a';
+              }
+            });
+          }
+
+          function completarCancion() {
+            completado = true;
+            actualizarGuiaTeclas();
+            txtFrase.style.color = 'var(--gold)';
+            txtFrase.textContent = '✨ ¡Lo lograste! Escucha nuestra canción y mira tu regalo ✨';
+            btnReiniciar.style.display = 'inline-block';
+
+            [261.63, 329.63, 392.00, 523.25].forEach((f, i) => {
+              setTimeout(() => tocarNota(f, 1.6), i * 90);
+              lanzarChispas((i + 1) / 5, '#f3c677');
+            });
+
+            if (item.embedUrl) {
+              const sep = item.embedUrl.includes('?') ? '&' : '?';
+              reproductor.innerHTML = `<iframe class="embed-frame" height="215" src="${item.embedUrl}${sep}autoplay=1" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>`;
+            }
+            cupon.style.display = 'block';
+          }
+
           const anchoBlanca = 100 / blancas.length;
-          const elementosTeclas = [];
 
           blancas.forEach((b, i) => {
             const tecla = document.createElement('div');
-            tecla.dataset.freq = b.freq;
-            tecla.dataset.x = (i + 0.5) / blancas.length;
-            tecla.dataset.negra = '0';
             tecla.style.cssText = `
               position: absolute; top: 0; bottom: 0;
               left: ${i * anchoBlanca}%; width: calc(${anchoBlanca}% - 2px);
-              background: linear-gradient(180deg, #fffdf9 0%, #eae2d3 100%);
               border-radius: 0 0 8px 8px;
-              box-shadow: inset 0 -4px 6px rgba(0,0,0,0.18);
               display: flex; align-items: flex-end; justify-content: center;
-              padding-bottom: 8px; font-size: 0.68rem; color: #6e657a; font-weight: 600;
+              padding-bottom: 8px; font-size: 0.68rem; font-weight: 700;
               cursor: pointer; transition: transform 0.08s, background 0.12s;
             `;
             tecla.textContent = b.nota;
+
+            tecla.addEventListener('pointerdown', (e) => {
+              e.preventDefault();
+              tocarNota(b.freq);
+              tecla.style.transform = 'translateY(2px)';
+              setTimeout(() => { tecla.style.transform = 'translateY(0)'; }, 140);
+
+              if (!completado && melodia[pasoActual] && melodia[pasoActual].k === i) {
+                const paso = melodia[pasoActual];
+                txtFrase.textContent = paso.verso;
+                lanzarChispas((i + 0.5) / blancas.length, '#fde68a');
+
+                pasoActual++;
+                desplazY = Math.max(0, desplazY - 46);
+                const pct = Math.round((pasoActual / melodia.length) * 100);
+                barra.style.width = pct + '%';
+                txtPct.textContent = pct + '%';
+
+                if (pasoActual >= melodia.length) {
+                  completarCancion();
+                } else {
+                  actualizarGuiaTeclas();
+                }
+              } else {
+                lanzarChispas((i + 0.5) / blancas.length, '#60a5fa');
+              }
+            });
+
             teclado.appendChild(tecla);
-            elementosTeclas.push(tecla);
+            teclasBlancasEl.push(tecla);
           });
 
           negras.forEach(n => {
             const tecla = document.createElement('div');
-            tecla.dataset.freq = n.freq;
-            tecla.dataset.x = (n.pos + 1) / blancas.length;
-            tecla.dataset.negra = '1';
             tecla.style.cssText = `
-              position: absolute; top: 0; height: 62%;
+              position: absolute; top: 0; height: 58%;
               left: ${(n.pos + 0.68) * anchoBlanca}%; width: ${anchoBlanca * 0.64}%;
               background: linear-gradient(180deg, #2b224a 0%, #110d21 100%);
               border: 1px solid rgba(243, 198, 119, 0.35);
               border-radius: 0 0 6px 6px; z-index: 2;
               box-shadow: 0 4px 10px rgba(0,0,0,0.55);
-              cursor: pointer; transition: transform 0.08s, background 0.12s;
+              cursor: pointer; transition: transform 0.08s;
             `;
+            tecla.addEventListener('pointerdown', (e) => {
+              e.preventDefault();
+              tocarNota(n.freq);
+              lanzarChispas((n.pos + 1) / blancas.length, '#c084fc');
+              tecla.style.transform = 'translateY(2px)';
+              setTimeout(() => { tecla.style.transform = 'translateY(0)'; }, 140);
+            });
             teclado.appendChild(tecla);
-            elementosTeclas.push(tecla);
           });
 
-          function activarTecla(el) {
-            if (!el || !el.dataset.freq) return;
-            const esNegra = el.dataset.negra === '1';
-            tocarNota(parseFloat(el.dataset.freq));
-            lanzarMagia(parseFloat(el.dataset.x), esNegra);
-            el.style.background = esNegra
-              ? 'linear-gradient(180deg, #a855f7 0%, #6366f1 100%)'
-              : 'linear-gradient(180deg, #fde68a 0%, #f3c677 100%)';
-            el.style.transform = 'translateY(2px)';
-            setTimeout(() => {
-              el.style.background = esNegra
-                ? 'linear-gradient(180deg, #2b224a 0%, #110d21 100%)'
-                : 'linear-gradient(180deg, #fffdf9 0%, #eae2d3 100%)';
-              el.style.transform = 'translateY(0)';
-            }, 220);
-          }
-
-          teclado.addEventListener('pointerdown', (e) => {
-            presionando = true;
-            const el = document.elementFromPoint(e.clientX, e.clientY);
-            ultimaTecla = el;
-            activarTecla(el);
-          });
-
-          teclado.addEventListener('pointermove', (e) => {
-            if (!presionando) return;
-            const el = document.elementFromPoint(e.clientX, e.clientY);
-            if (el && el !== ultimaTecla && el.dataset.freq) {
-              ultimaTecla = el;
-              activarTecla(el);
-            }
-          });
-
-          window.addEventListener('pointerup', () => {
-            presionando = false;
-            ultimaTecla = null;
-          });
-
-          const secuenciaMagica = [0, 2, 4, 7, 9, 7, 4, 2, 1, 3, 5, 8, 7, 4, 2, 0];
-          let pasoAuto = 0;
-
-          btnAuto.onclick = () => {
-            if (autoTimer) {
-              clearInterval(autoTimer);
-              autoTimer = null;
-              btnAuto.textContent = '✨ Tocar melodía mágica';
-              return;
-            }
-            btnAuto.textContent = '⏸ Pausar melodía';
-            autoTimer = setInterval(() => {
-              if (!modal.classList.contains('active')) {
-                clearInterval(autoTimer);
-                return;
-              }
-              const idx = secuenciaMagica[pasoAuto % secuenciaMagica.length];
-              activarTecla(elementosTeclas[idx]);
-              pasoAuto++;
-            }, 340);
+          btnReiniciar.onclick = () => {
+            pasoActual = 0;
+            desplazY = 0;
+            completado = false;
+            barra.style.width = '0%';
+            txtPct.textContent = '0%';
+            txtFrase.style.color = '#f7dfb0';
+            txtFrase.textContent = 'Toca la tecla iluminada para empezar ✨';
+            btnReiniciar.style.display = 'none';
+            actualizarGuiaTeclas();
           };
 
-          function animarPiano() {
-            if (!modal.classList.contains('active')) {
-              if (autoTimer) clearInterval(autoTimer);
-              return;
-            }
-            ctxP.fillStyle = 'rgba(7, 6, 18, 0.28)';
+          actualizarGuiaTeclas();
+
+          function animarPianoTiles() {
+            if (!modal.classList.contains('active')) return;
+            ctxP.fillStyle = 'rgba(7, 6, 18, 0.32)';
             ctxP.fillRect(0, 0, canvasP.width, canvasP.height);
 
+            const anchoCarril = canvasP.width / blancas.length;
+            const altoFicha = 42;
+            const lineaMeta = canvasP.height - 10;
+
+            // Carriles verticales estilo Piano Tiles
+            ctxP.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+            ctxP.lineWidth = 1;
+            for (let c = 1; c < blancas.length; c++) {
+              ctxP.beginPath();
+              ctxP.moveTo(c * anchoCarril, 0);
+              ctxP.lineTo(c * anchoCarril, canvasP.height);
+              ctxP.stroke();
+            }
+
+            // Línea dorada inferior donde aterrizan las fichas
+            ctxP.strokeStyle = 'rgba(243, 198, 119, 0.45)';
+            ctxP.beginPath();
+            ctxP.moveTo(0, lineaMeta);
+            ctxP.lineTo(canvasP.width, lineaMeta);
+            ctxP.stroke();
+
+            // Deslizar suavemente la ficha activa hasta la línea de toque
+            if (!completado && desplazY < 46) {
+              desplazY = Math.min(46, desplazY + 2.4);
+            }
+
+            // Dibujar las próximas 4 fichas en cascada
+            if (!completado) {
+              for (let offset = 3; offset >= 0; offset--) {
+                const idx = pasoActual + offset;
+                if (idx >= melodia.length) continue;
+                const notaObj = melodia[idx];
+                const x = notaObj.k * anchoCarril + 3;
+                const w = anchoCarril - 6;
+                const yBottom = lineaMeta - (offset * 46) + (desplazY - 46);
+                const yTop = yBottom - altoFicha;
+                const esActiva = offset === 0;
+
+                ctxP.save();
+                ctxP.shadowBlur = esActiva ? 16 : 4;
+                ctxP.shadowColor = esActiva ? '#f3c677' : '#60a5fa';
+                ctxP.fillStyle = esActiva
+                  ? 'rgba(243, 198, 119, 0.95)'
+                  : 'rgba(139, 92, 246, 0.42)';
+
+                ctxP.beginPath();
+                ctxP.roundRect(x, yTop, w, altoFicha, 8);
+                ctxP.fill();
+
+                ctxP.fillStyle = esActiva ? '#140e24' : '#e2d9f3';
+                ctxP.font = 'bold 12px Plus Jakarta Sans, sans-serif';
+                ctxP.textAlign = 'center';
+                ctxP.textBaseline = 'middle';
+                ctxP.fillText(notaObj.silaba, x + w / 2, yTop + altoFicha / 2);
+                ctxP.restore();
+              }
+            }
+
+            // Chispas y notas musicales
             particulas.forEach((p, i) => {
               p.x += p.vx;
               p.y += p.vy;
@@ -1026,9 +1107,9 @@ cada vez que sonreías.`,
               ctxP.globalAlpha = 1;
             });
 
-            requestAnimationFrame(animarPiano);
+            requestAnimationFrame(animarPianoTiles);
           }
-          animarPiano();
+          animarPianoTiles();
         });
       }
 
