@@ -577,14 +577,20 @@ cada vez que sonreías.`,
         dia: 5,
         fecha: "2026-12-11",
         etiquetaFecha: "11 de Diciembre · Día 5",
-        titulo: "¿Qué tanto nos conocemos?",
-        resumen: "Un pequeño reto con recompensa incluida.",
-        tipo: "trivia",
-        listo: false,
-        pregunta: "",
-        opciones: [],
-        cuponTitulo: "",
-        cuponDetalle: ""
+        titulo: "Melodía Encantada ",
+        resumen: "Toca las teclas luminosas y llenate de música esta noche.",
+        tipo: "piano",
+        listo: true,
+        mensaje: "Como se siente la vida al estar juntos, dale play a la canción y toca o desliza tus dedos sobre las teclas del piano:",
+        embedUrl: "https://www.youtube.com/embed/-9l5t3MWss8",
+        frases: [
+          "«Tus ojos me llevan lentamente al sol...»",
+          "«Y es por ti que late mi corazón...»",
+          "«Y es por ti que brillan mis ojos hoy...»",
+          "«Tú controlas toda mi verdad...»"
+        ],
+        regaloTitulo: "Vale por una noche mágica juntos ✨",
+        regaloDetalle: "Canjeable por nuestra próxima cita especial: música, buena comida y todo mi tiempo solo para ti."
       },
       {
         dia: 6,
@@ -751,34 +757,278 @@ cada vez que sonreías.`,
         `;
       }
 
-      if (item.tipo === 'trivia') {
-        const opciones = item.opciones.length ? item.opciones : [
-          { texto: "Opción de ejemplo A", correcta: true },
-          { texto: "Opción de ejemplo B", correcta: false }
-        ];
+     if (item.tipo === 'piano') {
         cuerpo.innerHTML = `
-          <p class="carta-texto" style="margin-bottom:1rem;">${item.pregunta || 'Pregunta sobre nosotros...'}</p>
-          <div id="opciones-trivia"></div>
-          <div class="cupon-premio" id="cupon-premio">
-            <h3 style="color:var(--gold);margin-bottom:0.4rem;">🎟️ ${item.cuponTitulo || 'Cupón Especial'}</h3>
-            <p>${item.cuponDetalle || 'Válido por una cita o plan juntos.'}</p>
+          <p class="carta-texto">${item.mensaje || ''}</p>
+          ${item.embedUrl ? `<iframe class="embed-frame" height="200" src="${item.embedUrl}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>` : ''}
+          <div style="margin-top: 1.2rem; text-align: center;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem; font-size: 0.85rem; color: var(--gold);">
+              <span>🎹 Armonía mágica</span>
+              <span id="piano-porcentaje">0%</span>
+            </div>
+            <div style="width: 100%; height: 8px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; margin-bottom: 0.85rem;">
+              <div id="piano-barra" style="width: 0%; height: 100%; background: linear-gradient(90deg, #58b4ff, #c084fc, var(--gold)); transition: width 0.2s;"></div>
+            </div>
+
+            <div style="border-radius: 16px; overflow: hidden; border: 1px solid rgba(243, 198, 119, 0.35); background: #080714;">
+              <canvas id="piano-canvas" style="width: 100%; height: 145px; display: block; background: radial-gradient(circle at bottom, #1b1538 0%, #070612 100%);"></canvas>
+              <div id="piano-teclado" style="position: relative; height: 125px; user-select: none; touch-action: none; background: #110d24;"></div>
+            </div>
+
+            <div id="piano-frase" style="min-height: 28px; margin-top: 0.75rem; font-family: 'Playfair Display', serif; font-style: italic; color: #f7dfb0; font-size: 1.05rem;">
+              Toca las teclas o desliza tu dedo para crear chispas de música ✨
+            </div>
+            <button id="btn-piano-auto" class="btn-estrella" style="margin-top: 0.65rem;">✨ Tocar melodía mágica</button>
+          </div>
+          <div class="cupon-premio" id="cupon-piano">
+            <h3 style="color: var(--gold); margin-bottom: 0.45rem;">${item.regaloTitulo || '✨ Sorpresa Desbloqueada'}</h3>
+            <p style="line-height: 1.6;">${item.regaloDetalle || ''}</p>
           </div>
         `;
-        const contOp = cuerpo.querySelector('#opciones-trivia');
-        opciones.forEach(op => {
-          const btn = document.createElement('button');
-          btn.className = 'trivia-opcion';
-          btn.textContent = op.texto;
-          btn.onclick = () => {
-            if (op.correcta) {
-              btn.classList.add('correcta');
-              cuerpo.querySelector('#cupon-premio').style.display = 'block';
-            } else {
-              btn.classList.add('incorrecta');
-              mostrarToast('¡Casi! Intenta con otra opción 💫');
+
+        requestAnimationFrame(() => {
+          const canvasP = cuerpo.querySelector('#piano-canvas');
+          const ctxP = canvasP.getContext('2d');
+          const teclado = cuerpo.querySelector('#piano-teclado');
+          const barra = cuerpo.querySelector('#piano-barra');
+          const txtPct = cuerpo.querySelector('#piano-porcentaje');
+          const txtFrase = cuerpo.querySelector('#piano-frase');
+          const cupon = cuerpo.querySelector('#cupon-piano');
+          const btnAuto = cuerpo.querySelector('#btn-piano-auto');
+
+          canvasP.width = canvasP.offsetWidth || 540;
+          canvasP.height = 145;
+
+          const blancas = [
+            { nota: 'Do', freq: 261.63 },
+            { nota: 'Re', freq: 293.66 },
+            { nota: 'Mi', freq: 329.63 },
+            { nota: 'Fa', freq: 349.23 },
+            { nota: 'Sol', freq: 392.00 },
+            { nota: 'La', freq: 440.00 },
+            { nota: 'Si', freq: 493.88 },
+            { nota: 'Do5', freq: 523.25 },
+            { nota: 'Re5', freq: 587.33 },
+            { nota: 'Mi5', freq: 659.25 }
+          ];
+
+          const negras = [
+            { pos: 0, freq: 277.18 },
+            { pos: 1, freq: 311.13 },
+            { pos: 3, freq: 369.99 },
+            { pos: 4, freq: 415.30 },
+            { pos: 5, freq: 466.16 },
+            { pos: 7, freq: 554.37 },
+            { pos: 8, freq: 622.25 }
+          ];
+
+          let audioCtx = null;
+          let energia = 0;
+          let particulas = [];
+          let presionando = false;
+          let ultimaTecla = null;
+          let autoTimer = null;
+
+          function tocarNota(freq) {
+            try {
+              if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+              if (audioCtx.state === 'suspended') audioCtx.resume();
+              const ahora = audioCtx.currentTime;
+              const osc1 = audioCtx.createOscillator();
+              const osc2 = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+
+              osc1.type = 'triangle';
+              osc2.type = 'sine';
+              osc1.frequency.setValueAtTime(freq, ahora);
+              osc2.frequency.setValueAtTime(freq * 2, ahora);
+
+              gain.gain.setValueAtTime(0.001, ahora);
+              gain.gain.exponentialRampToValueAtTime(0.22, ahora + 0.015);
+              gain.gain.exponentialRampToValueAtTime(0.0008, ahora + 1.15);
+
+              osc1.connect(gain);
+              osc2.connect(gain);
+              gain.connect(audioCtx.destination);
+
+              osc1.start(ahora);
+              osc2.start(ahora);
+              osc1.stop(ahora + 1.2);
+              osc2.stop(ahora + 1.2);
+            } catch (e) {}
+          }
+
+          function lanzarMagia(xRatio, esNegra) {
+            const x = xRatio * canvasP.width;
+            const colores = esNegra ? ['#c084fc', '#60a5fa'] : ['#f3c677', '#fde68a', '#f2849e'];
+            const simbolos = ['♪', '♫', '✨', '✦'];
+
+            for (let i = 0; i < 8; i++) {
+              particulas.push({
+                x: x + (Math.random() - 0.5) * 18,
+                y: canvasP.height - 6,
+                vx: (Math.random() - 0.5) * 2.4,
+                vy: -(Math.random() * 2.8 + 1.4),
+                vida: 1,
+                color: colores[i % colores.length],
+                texto: i === 0 ? simbolos[Math.floor(Math.random() * simbolos.length)] : null
+              });
             }
+
+            if (energia < 100) {
+              energia = Math.min(100, energia + 6.5);
+              const pct = Math.floor(energia);
+              barra.style.width = pct + '%';
+              txtPct.textContent = pct + '%';
+
+              const frases = item.frases || [];
+              if (frases.length) {
+                const idx = Math.min(frases.length - 1, Math.floor((energia / 100) * frases.length));
+                txtFrase.textContent = frases[idx];
+              }
+
+              if (energia >= 100) {
+                cupon.style.display = 'block';
+                txtFrase.style.color = 'var(--gold)';
+                txtFrase.textContent = '✨ ¡Melodía completa! Mira tu regalo abajo ✨';
+              }
+            }
+          }
+
+          const anchoBlanca = 100 / blancas.length;
+          const elementosTeclas = [];
+
+          blancas.forEach((b, i) => {
+            const tecla = document.createElement('div');
+            tecla.dataset.freq = b.freq;
+            tecla.dataset.x = (i + 0.5) / blancas.length;
+            tecla.dataset.negra = '0';
+            tecla.style.cssText = `
+              position: absolute; top: 0; bottom: 0;
+              left: ${i * anchoBlanca}%; width: calc(${anchoBlanca}% - 2px);
+              background: linear-gradient(180deg, #fffdf9 0%, #eae2d3 100%);
+              border-radius: 0 0 8px 8px;
+              box-shadow: inset 0 -4px 6px rgba(0,0,0,0.18);
+              display: flex; align-items: flex-end; justify-content: center;
+              padding-bottom: 8px; font-size: 0.68rem; color: #6e657a; font-weight: 600;
+              cursor: pointer; transition: transform 0.08s, background 0.12s;
+            `;
+            tecla.textContent = b.nota;
+            teclado.appendChild(tecla);
+            elementosTeclas.push(tecla);
+          });
+
+          negras.forEach(n => {
+            const tecla = document.createElement('div');
+            tecla.dataset.freq = n.freq;
+            tecla.dataset.x = (n.pos + 1) / blancas.length;
+            tecla.dataset.negra = '1';
+            tecla.style.cssText = `
+              position: absolute; top: 0; height: 62%;
+              left: ${(n.pos + 0.68) * anchoBlanca}%; width: ${anchoBlanca * 0.64}%;
+              background: linear-gradient(180deg, #2b224a 0%, #110d21 100%);
+              border: 1px solid rgba(243, 198, 119, 0.35);
+              border-radius: 0 0 6px 6px; z-index: 2;
+              box-shadow: 0 4px 10px rgba(0,0,0,0.55);
+              cursor: pointer; transition: transform 0.08s, background 0.12s;
+            `;
+            teclado.appendChild(tecla);
+            elementosTeclas.push(tecla);
+          });
+
+          function activarTecla(el) {
+            if (!el || !el.dataset.freq) return;
+            const esNegra = el.dataset.negra === '1';
+            tocarNota(parseFloat(el.dataset.freq));
+            lanzarMagia(parseFloat(el.dataset.x), esNegra);
+            el.style.background = esNegra
+              ? 'linear-gradient(180deg, #a855f7 0%, #6366f1 100%)'
+              : 'linear-gradient(180deg, #fde68a 0%, #f3c677 100%)';
+            el.style.transform = 'translateY(2px)';
+            setTimeout(() => {
+              el.style.background = esNegra
+                ? 'linear-gradient(180deg, #2b224a 0%, #110d21 100%)'
+                : 'linear-gradient(180deg, #fffdf9 0%, #eae2d3 100%)';
+              el.style.transform = 'translateY(0)';
+            }, 220);
+          }
+
+          teclado.addEventListener('pointerdown', (e) => {
+            presionando = true;
+            const el = document.elementFromPoint(e.clientX, e.clientY);
+            ultimaTecla = el;
+            activarTecla(el);
+          });
+
+          teclado.addEventListener('pointermove', (e) => {
+            if (!presionando) return;
+            const el = document.elementFromPoint(e.clientX, e.clientY);
+            if (el && el !== ultimaTecla && el.dataset.freq) {
+              ultimaTecla = el;
+              activarTecla(el);
+            }
+          });
+
+          window.addEventListener('pointerup', () => {
+            presionando = false;
+            ultimaTecla = null;
+          });
+
+          const secuenciaMagica = [0, 2, 4, 7, 9, 7, 4, 2, 1, 3, 5, 8, 7, 4, 2, 0];
+          let pasoAuto = 0;
+
+          btnAuto.onclick = () => {
+            if (autoTimer) {
+              clearInterval(autoTimer);
+              autoTimer = null;
+              btnAuto.textContent = '✨ Tocar melodía mágica';
+              return;
+            }
+            btnAuto.textContent = '⏸ Pausar melodía';
+            autoTimer = setInterval(() => {
+              if (!modal.classList.contains('active')) {
+                clearInterval(autoTimer);
+                return;
+              }
+              const idx = secuenciaMagica[pasoAuto % secuenciaMagica.length];
+              activarTecla(elementosTeclas[idx]);
+              pasoAuto++;
+            }, 340);
           };
-          contOp.appendChild(btn);
+
+          function animarPiano() {
+            if (!modal.classList.contains('active')) {
+              if (autoTimer) clearInterval(autoTimer);
+              return;
+            }
+            ctxP.fillStyle = 'rgba(7, 6, 18, 0.28)';
+            ctxP.fillRect(0, 0, canvasP.width, canvasP.height);
+
+            particulas.forEach((p, i) => {
+              p.x += p.vx;
+              p.y += p.vy;
+              p.vida -= 0.018;
+              if (p.vida <= 0) { particulas.splice(i, 1); return; }
+
+              ctxP.globalAlpha = p.vida;
+              ctxP.shadowBlur = 10;
+              ctxP.shadowColor = p.color;
+              ctxP.fillStyle = p.color;
+
+              if (p.texto) {
+                ctxP.font = '16px serif';
+                ctxP.fillText(p.texto, p.x, p.y);
+              } else {
+                ctxP.beginPath();
+                ctxP.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+                ctxP.fill();
+              }
+              ctxP.globalAlpha = 1;
+            });
+
+            requestAnimationFrame(animarPiano);
+          }
+          animarPiano();
         });
       }
 
