@@ -586,15 +586,47 @@ cada vez que sonreías.`,
         regaloTitulo: "Vale por una noche mágica juntos ✨",
         regaloDetalle: "Canjeable por un dia especial: música, buena comida y todo mi tiempo solo para ti."
       },
-      {
+     {
         dia: 6,
         fecha: "2026-12-12",
         etiquetaFecha: "12 de Diciembre · Día 6",
-        titulo: "Constelación de detalles",
-        resumen: "Toca cada estrella para descubrir lo que admiro de ti.",
-        tipo: "estrellas",
-        listo: false,
-        estrellas: []
+        titulo: "Tu Nombre en el Universo 🌌✨",
+        resumen: "Pon la canción de fondo y une las estrellas para descubrir lo que escribí en el cielo.",
+        tipo: "constelacion",
+        listo: true,
+        mensaje: "Dale play a «Across The Universe» para que suene de fondo y ve tocando cada estrella luminosa del 1 al 18:",
+        embedUrl: "https://www.youtube.com/embed/90M60PzmxEE",
+        estrellas: [
+          // Letra D (1 - 4)
+          { x: 0.08, y: 0.28, frase: "1. Todo empieza contigo: desde que llegaste, mis días tienen un brillo completamente distinto." },
+          { x: 0.08, y: 0.72, frase: "2. Me encanta tu forma simple y auténtica de ser, sin poses ni filtros, tal como eres." },
+          { x: 0.19, y: 0.62, frase: "3. Tienes una risa capaz de arreglarme hasta el día más pesado con solo escucharla." },
+          { x: 0.19, y: 0.38, cerrarD: true, frase: "4. Eres mi combinación favorita en el mundo: dulzura, carácter, locura y ternura en una sola persona." },
+
+          // Letra A (5 - 7)
+          { x: 0.26, y: 0.72, nuevoTrazo: true, frase: "5. Cuando estás concentrada o tocando el piano, el resto del mundo parece quedarse en silencio para escucharte." },
+          { x: 0.33, y: 0.28, frase: "6. No necesito grandes planes para ser feliz; me basta con tenerte cerca y conversar de cualquier cosa." },
+          { x: 0.40, y: 0.72, barraA: true, frase: "7. Admiro la fuerza y la pasión que le pones a todo lo que haces, incluso cuando estás cansada." },
+
+          // Letra N (8 - 11)
+          { x: 0.46, y: 0.72, nuevoTrazo: true, frase: "8. Hay miradas tuyas que me desarman en medio segundo y me recuerdan lo afortunado que soy." },
+          { x: 0.46, y: 0.28, frase: "9. Como dice la canción que suena de fondo: nada va a cambiar mi mundo cuando estoy contigo." },
+          { x: 0.58, y: 0.72, frase: "10. Eres mi lugar seguro, ese rincón tranquilo donde siempre quiero volver al final del día." },
+          { x: 0.58, y: 0.28, frase: "11. Me fascina cómo hasta los momentos más simples se vuelven recuerdos inolvidables si los vivo a tu lado." },
+
+          // Letra N (12 - 15)
+          { x: 0.65, y: 0.72, nuevoTrazo: true, frase: "12. Contigo aprendí que el cariño de verdad se nota en los detalles pequeños de todos los días." },
+          { x: 0.65, y: 0.28, frase: "13. Tienes una luz propia que no necesita permiso para brillar donde sea que llegues." },
+          { x: 0.77, y: 0.72, frase: "14. A veces me quedo mirándote en silencio pensando en lo mucho que me encantas." },
+          { x: 0.77, y: 0.28, frase: "15. En medio de todo el ruido del universo, coincidir contigo sigue siendo mi mejor historia." },
+
+          // Letra A (16 - 18)
+          { x: 0.83, y: 0.72, nuevoTrazo: true, frase: "16. Gracias por tu paciencia, por tu cariño y por dejarme caminar a tu lado." },
+          { x: 0.89, y: 0.28, frase: "17. Ya falta muy poco para tu cumpleaños, y quiero celebrarte como te mereces." },
+          { x: 0.95, y: 0.72, barraA: true, frase: "18. Tu nombre ya quedó escrito en el cielo, Danna, pero hace mucho tiempo está grabado en mi corazón. ❤️" }
+        ],
+        regaloTitulo: "Constelación DANNA · 12 de Diciembre ✨",
+        regaloDetalle: "«Nothing's gonna change my world...» Gracias por iluminar mi vida todos los días."
       },
       {
         dia: 7,
@@ -1113,26 +1145,235 @@ cada vez que sonreías.`,
         });
       }
 
-      if (item.tipo === 'estrellas') {
-        const estrellas = item.estrellas.length ? item.estrellas : [
-          { etiqueta: "✨ Estrella 1", texto: "Aquí aparecerá una razón especial al tocar cada estrella." }
-        ];
+      if (item.tipo === 'constelacion') {
         cuerpo.innerHTML = `
-          <div class="estrellas-lista" id="lista-estrellas"></div>
-          <div class="estrella-detalle" id="detalle-estrella">Toca una estrella para leer su mensaje ✨</div>
+          <p class="carta-texto">${item.mensaje || ''}</p>
+          ${item.embedUrl ? `<iframe class="embed-frame" height="190" src="${item.embedUrl}?autoplay=1" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" style="margin-bottom: 1rem;"></iframe>` : ''}
+
+          <div style="text-align: center;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem; font-size: 0.85rem; color: var(--gold);">
+              <span>✨ Estrellas conectadas</span>
+              <span id="const-contador">0 / ${(item.estrellas || []).length}</span>
+            </div>
+
+            <canvas id="const-canvas" style="width: 100%; height: 290px; background: radial-gradient(circle at 50% 45%, #19153b 0%, #070612 100%); border: 1px solid rgba(243, 198, 119, 0.35); border-radius: 16px; display: block; touch-action: none; cursor: pointer;"></canvas>
+
+            <div id="const-frase" style="min-height: 82px; margin-top: 0.9rem; padding: 0.95rem 1.1rem; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(243, 198, 119, 0.25); border-radius: 14px; font-family: 'Playfair Display', serif; font-style: italic; color: #f7dfb0; font-size: 1.05rem; line-height: 1.55; display: flex; align-items: center; justify-content: center;">
+              Toca la estrella brillante #1 para empezar a dibujar tu nombre ✨
+            </div>
+
+            <button id="btn-const-reiniciar" class="btn-estrella" style="margin-top: 0.7rem; display: none;">🔄 Volver a trazar tu nombre</button>
+          </div>
+
+          <div class="cupon-premio" id="cupon-const">
+            <h3 style="color: var(--gold); margin-bottom: 0.45rem;">${item.regaloTitulo || '🌌 Nuestro Universo'}</h3>
+            <p style="line-height: 1.6;">${item.regaloDetalle || ''}</p>
+          </div>
         `;
-        const lista = cuerpo.querySelector('#lista-estrellas');
-        const detalle = cuerpo.querySelector('#detalle-estrella');
-        estrellas.forEach(est => {
-          const b = document.createElement('button');
-          b.className = 'btn-estrella';
-          b.textContent = est.etiqueta;
-          b.onclick = () => {
-            lista.querySelectorAll('.btn-estrella').forEach(x => x.classList.remove('activa'));
-            b.classList.add('activa');
-            detalle.textContent = est.texto;
+
+        requestAnimationFrame(() => {
+          const canvasC = cuerpo.querySelector('#const-canvas');
+          const ctxC = canvasC.getContext('2d');
+          const txtContador = cuerpo.querySelector('#const-contador');
+          const txtFrase = cuerpo.querySelector('#const-frase');
+          const cupon = cuerpo.querySelector('#cupon-const');
+          const btnReiniciar = cuerpo.querySelector('#btn-const-reiniciar');
+
+          canvasC.width = canvasC.offsetWidth || 540;
+          canvasC.height = 290;
+
+          const estrellas = item.estrellas || [];
+          let conectadas = 0;
+          let destellos = [];
+          let audioCtx = null;
+
+          const fondoEstrellas = Array.from({ length: 65 }, () => ({
+            x: Math.random() * canvasC.width,
+            y: Math.random() * canvasC.height,
+            r: Math.random() * 1.4 + 0.4,
+            fase: Math.random() * Math.PI * 2
+          }));
+
+          function sonidoEstrella(indice, final = false) {
+            try {
+              if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+              if (audioCtx.state === 'suspended') audioCtx.resume();
+              const notas = [523.25, 587.33, 659.25, 783.99, 880.00, 987.77, 1046.50];
+              const freq = notas[indice % notas.length];
+              const ahora = audioCtx.currentTime;
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(freq, ahora);
+              gain.gain.setValueAtTime(0.001, ahora);
+              gain.gain.exponentialRampToValueAtTime(final ? 0.22 : 0.13, ahora + 0.02);
+              gain.gain.exponentialRampToValueAtTime(0.0008, ahora + (final ? 1.4 : 0.7));
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start(ahora);
+              osc.stop(ahora + (final ? 1.45 : 0.75));
+            } catch (e) {}
+          }
+
+          function crearDestello(px, py, cantidad = 12) {
+            const colores = ['#f3c677', '#ffffff', '#c084fc', '#7dd3fc'];
+            for (let i = 0; i < cantidad; i++) {
+              const ang = (Math.PI * 2 * i) / cantidad + Math.random() * 0.3;
+              const vel = Math.random() * 2.2 + 0.7;
+              destellos.push({
+                x: px,
+                y: py,
+                vx: Math.cos(ang) * vel,
+                vy: Math.sin(ang) * vel,
+                vida: 1,
+                color: colores[i % colores.length]
+              });
+            }
+          }
+
+          function manejarToque(e) {
+            if (conectadas >= estrellas.length) return;
+            const rect = canvasC.getBoundingClientRect();
+            const touchX = ((e.clientX - rect.left) / rect.width) * canvasC.width;
+            const touchY = ((e.clientY - rect.top) / rect.height) * canvasC.height;
+
+            const objetivo = estrellas[conectadas];
+            const ox = objetivo.x * canvasC.width;
+            const oy = objetivo.y * canvasC.height;
+
+            if (Math.hypot(touchX - ox, touchY - oy) <= 34) {
+              const esUltima = conectadas === estrellas.length - 1;
+              sonidoEstrella(conectadas, esUltima);
+              crearDestello(ox, oy, esUltima ? 30 : 12);
+              txtFrase.textContent = objetivo.frase;
+              conectadas++;
+              txtContador.textContent = `${conectadas} / ${estrellas.length}`;
+
+              if (esUltima) {
+                txtFrase.style.borderColor = 'var(--gold)';
+                txtFrase.style.color = '#ffffff';
+                btnReiniciar.style.display = 'inline-block';
+                cupon.style.display = 'block';
+              }
+            }
+          }
+
+          canvasC.addEventListener('pointerdown', manejarToque);
+
+          btnReiniciar.onclick = () => {
+            conectadas = 0;
+            txtContador.textContent = `0 / ${estrellas.length}`;
+            txtFrase.style.borderColor = 'rgba(243, 198, 119, 0.25)';
+            txtFrase.style.color = '#f7dfb0';
+            txtFrase.textContent = 'Toca la estrella brillante #1 para empezar a dibujar tu nombre ✨';
+            btnReiniciar.style.display = 'none';
           };
-          lista.appendChild(b);
+
+          function animarConstelacion() {
+            if (!modal.classList.contains('active')) return;
+            const t = Date.now() * 0.004;
+
+            ctxC.clearRect(0, 0, canvasC.width, canvasC.height);
+
+            // Estrellas de fondo titilando
+            fondoEstrellas.forEach(s => {
+              const alpha = 0.25 + 0.45 * Math.abs(Math.sin(t * 0.6 + s.fase));
+              ctxC.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+              ctxC.beginPath();
+              ctxC.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+              ctxC.fill();
+            });
+
+            // Trazos de las letras D A N N A
+            if (conectadas > 0) {
+              ctxC.save();
+              ctxC.strokeStyle = conectadas === estrellas.length ? '#f3c677' : 'rgba(243, 198, 119, 0.85)';
+              ctxC.lineWidth = conectadas === estrellas.length ? 3 : 2.3;
+              ctxC.lineCap = 'round';
+              ctxC.lineJoin = 'round';
+              ctxC.shadowBlur = conectadas === estrellas.length ? 18 : 12;
+              ctxC.shadowColor = '#f3c677';
+              ctxC.beginPath();
+
+              for (let i = 0; i < conectadas; i++) {
+                const px = estrellas[i].x * canvasC.width;
+                const py = estrellas[i].y * canvasC.height;
+
+                if (i === 0 || estrellas[i].nuevoTrazo) {
+                  ctxC.moveTo(px, py);
+                } else {
+                  ctxC.lineTo(px, py);
+                }
+
+                // Cerrar la curva de la D al tocar su 4ta estrella
+                if (estrellas[i].cerrarD && i >= 3) {
+                  ctxC.lineTo(estrellas[i - 3].x * canvasC.width, estrellas[i - 3].y * canvasC.height);
+                }
+
+                // Dibujar el travesaño horizontal de la A al tocar su 3ra estrella
+                if (estrellas[i].barraA && i >= 2) {
+                  const pIzqX = ((estrellas[i - 2].x + estrellas[i - 1].x) / 2) * canvasC.width;
+                  const pIzqY = ((estrellas[i - 2].y + estrellas[i - 1].y) / 2) * canvasC.height;
+                  const pDerX = ((estrellas[i - 1].x + estrellas[i].x) / 2) * canvasC.width;
+                  const pDerY = ((estrellas[i - 1].y + estrellas[i].y) / 2) * canvasC.height;
+                  ctxC.moveTo(pIzqX, pIzqY);
+                  ctxC.lineTo(pDerX, pDerY);
+                }
+              }
+
+              ctxC.stroke();
+              ctxC.restore();
+            }
+
+            // Dibujar las 18 estrellas numeradas
+            estrellas.forEach((est, idx) => {
+              const px = est.x * canvasC.width;
+              const py = est.y * canvasC.height;
+              const yaConectada = idx < conectadas;
+              const esSiguiente = idx === conectadas;
+
+              ctxC.save();
+              if (esSiguiente) {
+                const pulso = 10 + Math.sin(t * 1.6) * 3.5;
+                ctxC.fillStyle = 'rgba(243, 198, 119, 0.25)';
+                ctxC.beginPath();
+                ctxC.arc(px, py, pulso, 0, Math.PI * 2);
+                ctxC.fill();
+              }
+
+              ctxC.shadowBlur = yaConectada || esSiguiente ? 14 : 3;
+              ctxC.shadowColor = yaConectada ? '#f3c677' : '#93c5fd';
+              ctxC.fillStyle = yaConectada ? '#f3c677' : (esSiguiente ? '#fef08a' : 'rgba(255,255,255,0.42)');
+              ctxC.beginPath();
+              ctxC.arc(px, py, yaConectada ? 4.8 : (esSiguiente ? 5.6 : 3.2), 0, Math.PI * 2);
+              ctxC.fill();
+
+              ctxC.shadowBlur = 0;
+              ctxC.fillStyle = yaConectada || esSiguiente ? '#ffffff' : 'rgba(255,255,255,0.5)';
+              ctxC.font = 'bold 10px Plus Jakarta Sans, sans-serif';
+              ctxC.textAlign = 'center';
+              const offsetLabel = est.y > 0.65 ? 16 : -9;
+              ctxC.fillText(idx + 1, px, py + offsetLabel);
+              ctxC.restore();
+            });
+
+            // Destellos al conectar
+            destellos.forEach((d, i) => {
+              d.x += d.vx;
+              d.y += d.vy;
+              d.vida -= 0.026;
+              if (d.vida <= 0) { destellos.splice(i, 1); return; }
+              ctxC.globalAlpha = d.vida;
+              ctxC.fillStyle = d.color;
+              ctxC.beginPath();
+              ctxC.arc(d.x, d.y, 2, 0, Math.PI * 2);
+              ctxC.fill();
+              ctxC.globalAlpha = 1;
+            });
+
+            requestAnimationFrame(animarConstelacion);
+          }
+          animarConstelacion();
         });
       }
 
