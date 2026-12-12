@@ -628,7 +628,7 @@ cada vez que sonreías.`,
         regaloTitulo: "Constelación DANNA · 12 de Diciembre ✨",
         regaloDetalle: "«Nothing's gonna change my world...» Gracias por iluminar mi vida todos los días."
       },
-      {
+     {
         dia: 7,
         fecha: "2026-12-13",
         etiquetaFecha: "13 de Diciembre · Día 7",
@@ -642,32 +642,37 @@ cada vez que sonreías.`,
           {
             etiqueta: "Ábrelo cuando tengas un día pesado",
             img: "assets/dia8-foto1.jpg",
-            titulo: "Respira, aquí estoy contigo 🤍",
-            carta: "Si hoy el día se sintió largo, agotador o lleno de cosas por resolver, haz una pausa de dos minutos. No tienes que cargar con todo tú sola ni tener siempre todas las respuestas. Recuerda que aquí tienes mi abrazo, mi paciencia y un lugar tranquilo donde siempre puedes descansar."
+            pos: "center center",
+            titulo: "Respira, aquí tienes tu refugio 🤍",
+            carta: "Si hoy el día estuvo largo, pesado o lleno de cosas por resolver, haz una pausa y mira esta foto. Me encanta ver esa calma y esa ternura tuya cuando por fin descansas. No tienes que cargar con todo tú sola; aquí siempre vas a tener mi abrazo, mi paciencia y un lugar tranquilo donde bajar el ritmo."
           },
           {
             etiqueta: "Ábrelo cuando me extrañes",
             img: "assets/dia8-foto2.jpg",
-            titulo: "Más cerca de lo que crees ✨",
-            carta: "Si estás leyendo esto porque nos hace falta vernos, piensa que en este mismo instante probablemente yo también estoy pensando en ti. Ninguna distancia ni ocupado del día cambia lo presente que estás en mi cabeza y en todo lo que hago."
+            pos: "center 40%",
+            titulo: "Siempre en el mismo viaje ✨",
+            carta: "Cuando nos haga falta vernos, acuérdate de todos esos trayectos juntos, lado a lado, convirtiendo cualquier recorrido cotidiano en mi parte favorita del día. Sin importar qué tan ocupada esté la jornada, siempre vas conmigo en cada pensamiento."
           },
           {
             etiqueta: "Ábrelo cuando necesites sonreír",
             img: "assets/dia8-foto3.jpg",
-            titulo: "Tu risa es mi favorita 😄",
-            carta: "Mira esta foto y acuérdate de lo bien que la pasamos cuando simplemente nos dejamos llevar y nos reímos sin motivo. Me encanta esa versión tuya espontánea, auténtica y sin filtros; tienes una chispa que alegra cualquier lugar al que llegas."
+            pos: "center 24%",
+            titulo: "Imposible no reírse con esta cara 😄",
+            carta: "Si necesitabas cambiarle el ánimo al día, aquí tienes a este rockero en camiseta negra mirando con toda la actitud del mundo. Guárdate esta imagen para sacarte una sonrisa inmediata cada vez que el día se ponga demasiado serio."
           },
           {
             etiqueta: "Ábrelo cuando dudes de lo increíble que eres",
             img: "assets/dia8-foto4.jpg",
-            titulo: "Nunca olvides lo que vales 🌟",
-            carta: "A veces eres demasiado exigente contigo misma, pero si pudieras verte con mis ojos notarías la mujer tan capaz, sensible y brillante que eres. Admiro tu sensibilidad, tu forma de ver el mundo y esa magia que tienes cuando haces lo que amas."
+            pos: "center 26%",
+            titulo: "Mira lo radiante que brillas 🌟",
+            carta: "A veces eres demasiado exigente contigo misma, pero mira esta foto: esa sonrisa luminosa, tu seguridad, tus flores y esa energía tan bonita que transmites. Cuando dudes de ti, mírate con mis ojos y recuerda la mujer tan valiosa y espectacular que eres."
           },
           {
             etiqueta: "Ábrelo cuando quieras recordar por qué te elijo",
             img: "assets/dia8-foto5.jpg",
-            titulo: "Siempre volvería a elegirte ❤️",
-            carta: "Te elijo por tu ternura, por tu carácter, por cómo me haces sentir en casa con solo mirarme y porque a tu lado todo tiene más sentido. Ya falta muy poco para tu cumpleaños, Danna, y mi mayor regalo es seguir caminando contigo."
+            pos: "center 45%",
+            titulo: "Mi lugar favorito es a tu lado ❤️",
+            carta: "Te elijo por momentos exactamente como esta noche: tú recostada en mi hombro, siendo espontánea y divertida, mientras yo siento la paz más grande del mundo contigo. Ya falta muy poco para tu cumpleaños, Danna, y no hay nadie con quien prefiera celebrar la vida."
           }
         ],
         regaloTitulo: "¡5 de 5 Cartas Desbloqueadas! 💌✨",
@@ -1501,9 +1506,9 @@ cada vez que sonreías.`,
                   <span style="font-size: 0.78rem; color: var(--gold); font-weight: 600;">«${sobre.etiqueta}»</span>
                   <span style="font-size: 0.75rem; color: #b8b0c8;">Abierto 💌</span>
                 </div>
-                ${sobre.img ? `
-                  <div style="margin-bottom: 0.95rem; border-radius: 12px; overflow: hidden; border: 1px solid rgba(243, 198, 119, 0.25);">
-                    <img src="${sobre.img}" alt="${sobre.titulo}" onerror="this.parentElement.style.display='none'" style="width: 100%; max-height: 280px; object-fit: cover; display: block;">
+               ${sobre.img ? `
+                  <div style="margin-bottom: 0.95rem; border-radius: 12px; overflow: hidden; border: 1px solid rgba(243, 198, 119, 0.25); background: #0e0b1d;">
+                    <img src="${sobre.img}" alt="${sobre.titulo}" onerror="this.parentElement.style.display='none'" style="width: 100%; max-height: 440px; object-fit: cover; object-position: ${sobre.pos || 'center 30%'}; display: block;">
                   </div>
                 ` : ''}
                 <h4 style="font-family: 'Playfair Display', serif; color: var(--gold); font-size: 1.15rem; margin-bottom: 0.55rem;">
