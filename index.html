@@ -632,12 +632,46 @@ cada vez que sonreías.`,
         dia: 7,
         fecha: "2026-12-13",
         etiquetaFecha: "13 de Diciembre · Día 7",
-        titulo: "Sobre cerrado",
-        resumen: "Una carta más profunda sobre nosotros.",
-        tipo: "carta",
-        listo: false,
-        mensaje: "",
-        embedUrl: ""
+        titulo: "Cartas para Cada Momento 💌✨",
+        resumen: "Cinco sobres cerrados con sello dorado para abrir cuando más los necesites.",
+        tipo: "sobres",
+        listo: true,
+        mensaje: "Toca cada sello dorado para romper el lacre y abrir la carta y el recuerdo que guardé para ti:",
+        embedUrl: "",
+        sobres: [
+          {
+            etiqueta: "Ábrelo cuando tengas un día pesado",
+            img: "assets/dia8-foto1.jpg",
+            titulo: "Respira, aquí estoy contigo 🤍",
+            carta: "Si hoy el día se sintió largo, agotador o lleno de cosas por resolver, haz una pausa de dos minutos. No tienes que cargar con todo tú sola ni tener siempre todas las respuestas. Recuerda que aquí tienes mi abrazo, mi paciencia y un lugar tranquilo donde siempre puedes descansar."
+          },
+          {
+            etiqueta: "Ábrelo cuando me extrañes",
+            img: "assets/dia8-foto2.jpg",
+            titulo: "Más cerca de lo que crees ✨",
+            carta: "Si estás leyendo esto porque nos hace falta vernos, piensa que en este mismo instante probablemente yo también estoy pensando en ti. Ninguna distancia ni ocupado del día cambia lo presente que estás en mi cabeza y en todo lo que hago."
+          },
+          {
+            etiqueta: "Ábrelo cuando necesites sonreír",
+            img: "assets/dia8-foto3.jpg",
+            titulo: "Tu risa es mi favorita 😄",
+            carta: "Mira esta foto y acuérdate de lo bien que la pasamos cuando simplemente nos dejamos llevar y nos reímos sin motivo. Me encanta esa versión tuya espontánea, auténtica y sin filtros; tienes una chispa que alegra cualquier lugar al que llegas."
+          },
+          {
+            etiqueta: "Ábrelo cuando dudes de lo increíble que eres",
+            img: "assets/dia8-foto4.jpg",
+            titulo: "Nunca olvides lo que vales 🌟",
+            carta: "A veces eres demasiado exigente contigo misma, pero si pudieras verte con mis ojos notarías la mujer tan capaz, sensible y brillante que eres. Admiro tu sensibilidad, tu forma de ver el mundo y esa magia que tienes cuando haces lo que amas."
+          },
+          {
+            etiqueta: "Ábrelo cuando quieras recordar por qué te elijo",
+            img: "assets/dia8-foto5.jpg",
+            titulo: "Siempre volvería a elegirte ❤️",
+            carta: "Te elijo por tu ternura, por tu carácter, por cómo me haces sentir en casa con solo mirarme y porque a tu lado todo tiene más sentido. Ya falta muy poco para tu cumpleaños, Danna, y mi mayor regalo es seguir caminando contigo."
+          }
+        ],
+        regaloTitulo: "¡5 de 5 Cartas Desbloqueadas! 💌✨",
+        regaloDetalle: "Guarda estos cinco sobres para volver a ellos cada vez que los necesites. Ya estamos a nada de celebrar tu cumpleaños, Danna."
       },
       {
         dia: 8,
@@ -1377,15 +1411,143 @@ cada vez que sonreías.`,
         });
       }
 
-      if (item.tipo === 'vispera') {
+      if (item.tipo === 'sobres') {
+        const sobres = item.sobres || [];
         cuerpo.innerHTML = `
-          <p class="carta-texto">${item.mensaje || 'Falta muy poco para medianoche...'}</p>
-          <div class="countdown-box" id="countdown-box"></div>
-          ${item.audioUrl ? `<audio controls style="width:100%;margin-top:1rem;" src="${item.audioUrl}"></audio>` : ''}
-        `;
-        iniciarCuentaRegresiva(cuerpo.querySelector('#countdown-box'));
-      }
+          <p class="carta-texto">${item.mensaje || ''}</p>
+          ${item.embedUrl ? `<iframe class="embed-frame" height="152" src="${item.embedUrl}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" style="margin-bottom: 1rem;"></iframe>` : ''}
 
+          <div style="display: flex; justify-content: space-between; align-items: center; margin: 0.6rem 0 1rem; font-size: 0.85rem; color: var(--gold);">
+            <span>💌 Sobres abiertos</span>
+            <span id="sobres-contador">0 / ${sobres.length}</span>
+          </div>
+
+          <div id="sobres-lista" style="display: flex; flex-direction: column; gap: 1rem;"></div>
+
+          <div class="cupon-premio" id="cupon-sobres">
+            <h3 style="color: var(--gold); margin-bottom: 0.45rem;">${item.regaloTitulo || '💌 Cartas desbloqueadas'}</h3>
+            <p style="line-height: 1.6;">${item.regaloDetalle || ''}</p>
+          </div>
+        `;
+
+        requestAnimationFrame(() => {
+          const lista = cuerpo.querySelector('#sobres-lista');
+          const txtContador = cuerpo.querySelector('#sobres-contador');
+          const cupon = cuerpo.querySelector('#cupon-sobres');
+
+          let abiertos = 0;
+          let audioCtx = null;
+
+          function sonidoSello(final = false) {
+            try {
+              if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+              if (audioCtx.state === 'suspended') audioCtx.resume();
+              const notas = final ? [440, 554.37, 659.25, 880] : [523.25, 659.25];
+              notas.forEach((freq, idx) => {
+                const ahora = audioCtx.currentTime + idx * 0.09;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, ahora);
+                gain.gain.setValueAtTime(0.001, ahora);
+                gain.gain.exponentialRampToValueAtTime(0.15, ahora + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0008, ahora + 0.75);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(ahora);
+                osc.stop(ahora + 0.8);
+              });
+            } catch (e) {}
+          }
+
+          sobres.forEach((sobre, index) => {
+            const card = document.createElement('div');
+            card.style.cssText = `
+              position: relative;
+              border-radius: 18px;
+              background: linear-gradient(155deg, rgba(35, 27, 62, 0.95) 0%, rgba(19, 15, 36, 0.98) 100%);
+              border: 1px solid rgba(243, 198, 119, 0.35);
+              overflow: hidden;
+              box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
+              transition: border-color 0.4s ease, transform 0.3s ease;
+            `;
+
+            card.innerHTML = `
+              <!-- Vista cerrada con solapa y sello de lacre -->
+              <div class="sobre-cerrado" style="position: relative; padding: 1.5rem 1.2rem; text-align: center; cursor: pointer; background: radial-gradient(circle at top, rgba(243, 198, 119, 0.14), transparent 70%);">
+                <div style="font-size: 0.75rem; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(243, 198, 119, 0.75); margin-bottom: 0.45rem;">
+                  Sobre #${index + 1}
+                </div>
+                <div style="font-family: 'Playfair Display', serif; font-size: 1.15rem; color: #fff8eb; margin-bottom: 1.1rem; font-weight: 600;">
+                  «${sobre.etiqueta}»
+                </div>
+                <button type="button" class="sello-lacre" style="
+                  width: 62px; height: 62px; border-radius: 50%;
+                  border: 2px solid #fde68a;
+                  background: radial-gradient(circle at 35% 35%, #f6d388 0%, #c88a2b 75%, #9a6314 100%);
+                  color: #2b1803; font-size: 1.35rem; font-weight: 700;
+                  box-shadow: 0 6px 18px rgba(243, 198, 119, 0.45), inset 0 2px 4px rgba(255,255,255,0.6);
+                  cursor: pointer; transition: transform 0.35s ease, opacity 0.35s ease;
+                  display: inline-flex; align-items: center; justify-content: center;
+                ">✦</button>
+                <div style="font-size: 0.78rem; color: #b8b0c8; margin-top: 0.65rem;">
+                  Toca el sello dorado para romperlo
+                </div>
+              </div>
+
+              <!-- Contenido desplegado de la carta -->
+              <div class="sobre-contenido" style="display: none; padding: 1.3rem 1.25rem 1.45rem; animation: fadeInCarta 0.5s ease;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; border-bottom: 1px solid rgba(243, 198, 119, 0.2); padding-bottom: 0.5rem;">
+                  <span style="font-size: 0.78rem; color: var(--gold); font-weight: 600;">«${sobre.etiqueta}»</span>
+                  <span style="font-size: 0.75rem; color: #b8b0c8;">Abierto 💌</span>
+                </div>
+                ${sobre.img ? `
+                  <div style="margin-bottom: 0.95rem; border-radius: 12px; overflow: hidden; border: 1px solid rgba(243, 198, 119, 0.25);">
+                    <img src="${sobre.img}" alt="${sobre.titulo}" onerror="this.parentElement.style.display='none'" style="width: 100%; max-height: 280px; object-fit: cover; display: block;">
+                  </div>
+                ` : ''}
+                <h4 style="font-family: 'Playfair Display', serif; color: var(--gold); font-size: 1.15rem; margin-bottom: 0.55rem;">
+                  ${sobre.titulo}
+                </h4>
+                <p style="color: #f3eef9; font-size: 0.95rem; line-height: 1.68; text-align: left;">
+                  ${sobre.carta}
+                </p>
+              </div>
+            `;
+
+            const vistaCerrada = card.querySelector('.sobre-cerrado');
+            const sello = card.querySelector('.sello-lacre');
+            const vistaAbierta = card.querySelector('.sobre-contenido');
+            let yaAbierto = false;
+
+            vistaCerrada.addEventListener('click', () => {
+              if (yaAbierto) return;
+              yaAbierto = true;
+
+              // Animación de ruptura del sello de lacre
+              sello.style.transform = 'scale(1.35) rotate(28deg)';
+              sello.style.opacity = '0';
+
+              abiertos++;
+              const esFinal = abiertos === sobres.length;
+              sonidoSello(esFinal);
+
+              setTimeout(() => {
+                vistaCerrada.style.display = 'none';
+                vistaAbierta.style.display = 'block';
+                card.style.borderColor = 'var(--gold)';
+                txtContador.textContent = `${abiertos} / ${sobres.length}`;
+
+                if (esFinal) {
+                  cupon.style.display = 'block';
+                }
+              }, 300);
+            });
+
+            lista.appendChild(card);
+          });
+        });
+      }
       if (item.tipo === 'video_final') {
         cuerpo.innerHTML = `
           <p class="carta-texto">${item.mensaje || '¡Feliz cumpleaños!'}</p>
