@@ -681,13 +681,26 @@ cada vez que sonreías.`,
       {
         dia: 8,
         fecha: "2026-12-14",
-        etiquetaFecha: "14 de Diciembre · Día 8",
-        titulo: "La víspera",
-        resumen: "A pocas horas de tu día especial.",
+        etiquetaFecha: "14 de Diciembre · Día 8 · La Víspera",
+        titulo: "Tus 6 Deseos de Medianoche 🕯️✨",
+        resumen: "Escribe un deseo por cada vela y enciéndelas antes de que empiecen las 12:00.",
         tipo: "vispera",
-        listo: false,
-        mensaje: "",
-        audioUrl: ""
+        listo: true,
+        mensaje: "Hoy es la última noche antes de celebrar tu vida, Danna. Escribe en cada vela un deseo para este nuevo año que empieza a medianoche y enciéndelas una por una:",
+        formspreeUrl: "https://formspree.io/f/moewdnnz",
+        whatsappNumero: "",
+        embedUrl: "",
+        audioUrl: "",
+        placeholders: [
+          "Deseo #1: Algo que quieras lograr este año...",
+          "Deseo #2: Un sueño que lleves tiempo guardando...",
+          "Deseo #3: Algo que te haga muy feliz...",
+          "Deseo #4: Un lugar al que quieras ir o algo por vivir...",
+          "Deseo #5: Un deseo solo para ti...",
+          "Deseo #6: Un deseo para nosotros ❤️"
+        ],
+        regaloTitulo: "¡Tus 6 deseos ya están encendidos! 🎂✨",
+        regaloDetalle: "Ya quedaron guardados y enviados para que se cumplan en este nuevo año. En cuanto el reloj marque las 12:00, vuelve aquí para abrir el Día 9."
       },
       {
         dia: 9,
@@ -1553,6 +1566,333 @@ cada vez que sonreías.`,
           });
         });
       }
+
+      if (item.tipo === 'vispera') {
+        const placeholders = item.placeholders || [
+          "Escribe tu deseo #1...",
+          "Escribe tu deseo #2...",
+          "Escribe tu deseo #3...",
+          "Escribe tu deseo #4...",
+          "Escribe tu deseo #5...",
+          "Escribe tu deseo #6..."
+        ];
+        const STORAGE_KEY = 'danna_deseos_dia8_2026';
+        let guardados = [];
+        try {
+          guardados = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        } catch (e) {
+          guardados = [];
+        }
+
+        cuerpo.innerHTML = `
+          <style>
+            @keyframes parpadeoLlama {
+              0%, 100% { transform: translateX(-50%) scale(1) rotate(-2deg); opacity: 0.95; }
+              50% { transform: translateX(-50%) scale(1.08, 0.94) rotate(2deg); opacity: 1; }
+            }
+            .vela-deseo-card {
+              background: rgba(255, 255, 255, 0.04);
+              border: 1px solid rgba(243, 198, 119, 0.24);
+              border-radius: 16px;
+              padding: 1rem 1rem 1.05rem;
+              transition: border-color 0.35s ease, background 0.35s ease, box-shadow 0.35s ease;
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              text-align: center;
+            }
+            .vela-deseo-card.encendida {
+              background: radial-gradient(circle at top, rgba(243, 198, 119, 0.18), rgba(28, 22, 48, 0.9) 78%);
+              border-color: var(--gold);
+              box-shadow: 0 8px 24px rgba(243, 198, 119, 0.2);
+            }
+            .vela-figura {
+              position: relative;
+              width: 22px;
+              height: 46px;
+              margin: 18px auto 10px;
+              background: linear-gradient(180deg, #fff8eb 0%, #e6d5b8 100%);
+              border-radius: 5px 5px 3px 3px;
+              box-shadow: inset -4px 0 6px rgba(0, 0, 0, 0.15);
+            }
+            .vela-pabilo {
+              position: absolute;
+              top: -6px;
+              left: 50%;
+              transform: translateX(-50%);
+              width: 2px;
+              height: 6px;
+              background: #4a3b32;
+            }
+            .vela-llama {
+              position: absolute;
+              top: -24px;
+              left: 50%;
+              transform: translateX(-50%);
+              width: 13px;
+              height: 20px;
+              background: radial-gradient(circle at 50% 70%, #ffffff 0%, #fde047 45%, #f97316 90%, transparent 100%);
+              border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+              box-shadow: 0 0 14px #fbbf24, 0 0 26px rgba(245, 158, 11, 0.75);
+              display: none;
+              animation: parpadeoLlama 1.2s infinite ease-in-out;
+            }
+            .vela-deseo-card.encendida .vela-llama {
+              display: block;
+            }
+            .deseo-input {
+              width: 100%;
+              min-height: 62px;
+              resize: vertical;
+              background: rgba(13, 10, 26, 0.65);
+              border: 1px solid rgba(243, 198, 119, 0.28);
+              border-radius: 10px;
+              padding: 0.6rem 0.75rem;
+              color: var(--text-main);
+              font-family: 'Plus Jakarta Sans', sans-serif;
+              font-size: 0.88rem;
+              line-height: 1.45;
+              margin-top: 0.55rem;
+              outline: none;
+            }
+            .deseo-input:focus {
+              border-color: var(--gold);
+            }
+            .deseo-texto-fijo {
+              font-family: 'Playfair Display', serif;
+              font-style: italic;
+              color: #fff3dc;
+              font-size: 0.96rem;
+              line-height: 1.55;
+              margin-top: 0.5rem;
+              padding: 0.45rem 0.3rem;
+            }
+          </style>
+
+          <div style="text-align: center; margin-bottom: 0.5rem;">
+            <span style="font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold);">
+              ⏳ Cuenta regresiva para el 15 de diciembre
+            </span>
+          </div>
+          <div class="countdown-box" id="vispera-countdown"></div>
+          <p id="vispera-estado-tiempo" style="text-align: center; font-size: 0.84rem; color: var(--text-muted); margin: -0.6rem 0 1.3rem;"></p>
+
+          <p class="carta-texto">${item.mensaje || ''}</p>
+
+          ${item.audioUrl ? `
+            <div style="margin: 1rem 0 1.2rem; padding: 0.9rem; background: rgba(243, 198, 119, 0.1); border: 1px solid var(--gold); border-radius: 14px;">
+              <p style="font-size: 0.85rem; color: var(--gold); margin-bottom: 0.5rem; font-weight: 600;">🎙️ Mensaje de víspera</p>
+              <audio controls preload="metadata" style="width: 100%;" src="${item.audioUrl}"></audio>
+            </div>
+          ` : ''}
+          ${item.embedUrl ? `<iframe class="embed-frame" height="152" src="${item.embedUrl}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" style="margin-bottom: 1.2rem;"></iframe>` : ''}
+
+          <div style="display: flex; justify-content: space-between; align-items: center; margin: 0.8rem 0 0.9rem; font-size: 0.85rem; color: var(--gold);">
+            <span>🕯️ Velas encendidas</span>
+            <span id="velas-contador">0 / ${placeholders.length}</span>
+          </div>
+
+          <div id="velas-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.95rem;"></div>
+
+          <div style="text-align: center; margin-top: 1.2rem;">
+            <button id="btn-enviar-deseos" class="btn-estrella" style="display: none; padding: 0.8rem 1.45rem; font-size: 0.98rem;">
+              ✨ Sellar y enviar mis 6 deseos ✨
+            </button>
+            <p id="estado-envio-deseos" style="font-size: 0.84rem; color: var(--gold); margin-top: 0.6rem;"></p>
+          </div>
+
+          <div class="cupon-premio" id="cupon-vispera">
+            <h3 style="color: var(--gold); margin-bottom: 0.45rem;">${item.regaloTitulo || '🎂 ¡Feliz víspera!'}</h3>
+            <p style="line-height: 1.6;">${item.regaloDetalle || ''}</p>
+          </div>
+        `;
+
+        requestAnimationFrame(() => {
+          const countdownEl = cuerpo.querySelector('#vispera-countdown');
+          const estadoTiempo = cuerpo.querySelector('#vispera-estado-tiempo');
+          const gridVelas = cuerpo.querySelector('#velas-grid');
+          const txtContador = cuerpo.querySelector('#velas-contador');
+          const btnEnviar = cuerpo.querySelector('#btn-enviar-deseos');
+          const txtEstadoEnvio = cuerpo.querySelector('#estado-envio-deseos');
+          const cupon = cuerpo.querySelector('#cupon-vispera');
+
+          iniciarCuentaRegresiva(countdownEl);
+
+          const yaEsCumple = Date.now() >= new Date('2026-12-15T00:00:00-05:00').getTime();
+          estadoTiempo.textContent = yaEsCumple
+            ? '¡Ya es 15 de diciembre! Tu gran día ya comenzó 🎂'
+            : 'Para que empiece oficialmente tu cumpleaños ✨';
+
+          const deseosActuales = Array.from({ length: placeholders.length }, (_, i) => guardados[i] || '');
+          let audioCtx = null;
+
+          function sonidoVela(acordeFinal = false) {
+            try {
+              if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+              if (audioCtx.state === 'suspended') audioCtx.resume();
+              const notas = acordeFinal ? [523.25, 659.25, 783.99, 1046.50] : [587.33, 880.00];
+              notas.forEach((freq, idx) => {
+                const ahora = audioCtx.currentTime + idx * 0.08;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, ahora);
+                gain.gain.setValueAtTime(0.001, ahora);
+                gain.gain.exponentialRampToValueAtTime(0.14, ahora + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0008, ahora + 0.85);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(ahora);
+                osc.stop(ahora + 0.9);
+              });
+            } catch (e) {}
+          }
+
+          function guardarYActualizarProgreso() {
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(deseosActuales));
+            } catch (e) {}
+            const totalEncendidas = deseosActuales.filter(d => d.trim().length > 0).length;
+            txtContador.textContent = `${totalEncendidas} / ${placeholders.length}`;
+            btnEnviar.disabled = false;
+            btnEnviar.textContent = '✨ Sellar y enviar mis 6 deseos ✨';
+            btnEnviar.style.display = totalEncendidas === placeholders.length ? 'inline-block' : 'none';
+          }
+
+          placeholders.forEach((ph, index) => {
+            const card = document.createElement('div');
+            const textoInicial = deseosActuales[index].trim();
+            card.className = `vela-deseo-card ${textoInicial ? 'encendida' : ''}`;
+
+            function renderModoEdicion(valorPrevio = '') {
+              card.classList.remove('encendida');
+              card.innerHTML = `
+                <div class="vela-figura">
+                  <div class="vela-llama"></div>
+                  <div class="vela-pabilo"></div>
+                </div>
+                <div style="font-size: 0.82rem; font-weight: 600; color: var(--gold);">Deseo #${index + 1}</div>
+                <textarea class="deseo-input" placeholder="${ph}">${valorPrevio}</textarea>
+                <button type="button" class="btn-estrella btn-encender" style="margin-top: 0.65rem; font-size: 0.82rem; padding: 0.45rem 0.95rem;">
+                  🕯️ Encender vela
+                </button>
+              `;
+
+              const textarea = card.querySelector('.deseo-input');
+              const btnEncender = card.querySelector('.btn-encender');
+
+              btnEncender.addEventListener('click', () => {
+                const texto = textarea.value.trim();
+                if (!texto) {
+                  mostrarToast(`Escribe primero tu deseo #${index + 1} antes de encender la vela ✨`);
+                  textarea.focus();
+                  return;
+                }
+                deseosActuales[index] = texto;
+                renderModoEncendido(texto);
+                guardarYActualizarProgreso();
+                const total = deseosActuales.filter(d => d.trim().length > 0).length;
+                sonidoVela(total === placeholders.length);
+              });
+            }
+
+            function renderModoEncendido(texto) {
+              card.classList.add('encendida');
+              card.innerHTML = `
+                <div class="vela-figura">
+                  <div class="vela-llama"></div>
+                  <div class="vela-pabilo"></div>
+                </div>
+                <div style="font-size: 0.8rem; font-weight: 600; color: var(--gold);">Deseo #${index + 1} · Encendido ✨</div>
+                <div class="deseo-texto-fijo">«${texto}»</div>
+                <button type="button" class="btn-editar-deseo" style="margin-top: 0.45rem; background: none; border: none; color: var(--text-muted); font-size: 0.75rem; text-decoration: underline; cursor: pointer;">
+                  Editar deseo
+                </button>
+              `;
+
+              card.querySelector('.btn-editar-deseo').addEventListener('click', () => {
+                deseosActuales[index] = '';
+                guardarYActualizarProgreso();
+                renderModoEdicion(texto);
+              });
+            }
+
+            if (textoInicial) {
+              renderModoEncendido(textoInicial);
+            } else {
+              renderModoEdicion('');
+            }
+
+            gridVelas.appendChild(card);
+          });
+
+          guardarYActualizarProgreso();
+
+          btnEnviar.addEventListener('click', async () => {
+            const listaFormateada = deseosActuales
+              .map((d, i) => `🕯️ Deseo ${i + 1}: ${d.trim()}`)
+              .join('\n');
+
+            sonidoVela(true);
+
+            // Envío silencioso directo a Formspree sin salir de la página
+            if (item.formspreeUrl) {
+              btnEnviar.disabled = true;
+              btnEnviar.textContent = 'Enviando tus 6 deseos... ✨';
+              try {
+                const resp = await fetch(item.formspreeUrl, {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                  },
+                  body: JSON.stringify({
+                    asunto: 'Los 6 deseos de cumpleaños de Danna 🕯️✨',
+                    deseo_1: deseosActuales[0],
+                    deseo_2: deseosActuales[1],
+                    deseo_3: deseosActuales[2],
+                    deseo_4: deseosActuales[3],
+                    deseo_5: deseosActuales[4],
+                    deseo_6: deseosActuales[5],
+                    resumen: listaFormateada
+                  })
+                });
+                if (resp.ok) {
+                  btnEnviar.style.display = 'none';
+                  txtEstadoEnvio.textContent = '💌 Tus 6 deseos ya quedaron guardados y enviados.';
+                  cupon.style.display = 'block';
+                  return;
+                }
+              } catch (e) {}
+              btnEnviar.disabled = false;
+              btnEnviar.textContent = '✨ Sellar y enviar mis 6 deseos ✨';
+            }
+
+            // Respaldo opcional por WhatsApp o compartir si fallara la red
+            const mensajeCompleto = `✨ Mis 6 deseos para mi cumpleaños ✨\n\n${listaFormateada}`;
+            if (item.whatsappNumero) {
+              const urlWa = `https://wa.me/${item.whatsappNumero.replace(/\D/g, '')}?text=${encodeURIComponent(mensajeCompleto)}`;
+              window.open(urlWa, '_blank');
+              cupon.style.display = 'block';
+              return;
+            }
+
+            if (navigator.share) {
+              try {
+                await navigator.share({
+                  title: 'Mis 6 deseos de cumpleaños ✨',
+                  text: mensajeCompleto
+                });
+              } catch (e) {}
+            } else if (navigator.clipboard) {
+              await navigator.clipboard.writeText(mensajeCompleto);
+              mostrarToast('Tus 6 deseos se copiaron al portapapeles 💌');
+            }
+            cupon.style.display = 'block';
+          });
+        });
+      }
+
       if (item.tipo === 'video_final') {
         cuerpo.innerHTML = `
           <p class="carta-texto">${item.mensaje || '¡Feliz cumpleaños!'}</p>
