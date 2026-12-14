@@ -705,13 +705,34 @@ cada vez que sonreías.`,
       {
         dia: 9,
         fecha: "2026-12-15",
-        etiquetaFecha: "15 de Diciembre · ¡Feliz Cumpleaños, Danna!",
-        titulo: "Tu gran día",
-        resumen: "La sorpresa final preparada para ti.",
+        etiquetaFecha: "15 de Diciembre · ¡Feliz Cumpleaños, Danna! 🎂",
+        titulo: "Hoy Celebramos a ti ✨",
+        resumen: "Cuatro momentos finales para celebrar a ti Danna.",
         tipo: "video_final",
-        listo: false,
-        mensaje: "",
-        videoUrl: ""
+        listo: true,
+        videoUrl: "https://youtu.be/upEUpzEQtD8",
+        capsulas: [
+          {
+            titulo: "1. El Tiempo y el Inicio",
+            texto: "Un 15 de diciembre de 2004 llegó al mundo la mujer que hoy ilumina cada parte de mi vida. Desde aquel primer beso entendí que los ojos nunca olvidan lo que el corazón ha visto."
+          },
+          {
+            titulo: "2. Tu Esencia y Aventuras",
+            texto: "Tu sonrisa, ese lunar que atrapa miradas, tus tardes de guerra de agua, nuestro primer viaje a Melgar y cada canción que compartimos... todo contigo se vuelve mi recuerdo favorito."
+          },
+          {
+            titulo: "3. Tu Cielo y tus Cartas",
+            texto: "Las 18 estrellas que escribieron DANNA en el universo y los cinco sellos dorados guardados para recordarte siempre lo brillante, valiosa y admirada que eres."
+          },
+          {
+            titulo: "4. Tus Deseos de Medianoche",
+            texto: "Las seis llamas que encendiste antes de las doce para recibir este nuevo año llena de sueños cumplidos, paz y todo lo bonito que mereces."
+          }
+        ],
+        introVideo: "Preparé este video con todo mi cariño para celebrarte hoy.",
+        cartaFinal: "Feliz cumpleaños,Wheezy. Gracias por existir, por tu ternura, por tu fuerza y por dejarme caminar a tu lado en este nuevo año de vida. Eres mi principio, mi presente y todo lo que está bien. ❤️",
+        valeTitulo: "Pase Oficial de Cumpleaños · 15 de Diciembre",
+        valeDetalle: "Válido por una salida especial para celebrarte como mereces: buena comida, tus dulces ácidos o mango biche con sal, y nuestra noche de salsa pendiente."
       }
     ];
 
@@ -1894,15 +1915,475 @@ cada vez que sonreías.`,
       }
 
       if (item.tipo === 'video_final') {
-        cuerpo.innerHTML = `
-          <p class="carta-texto">${item.mensaje || '¡Feliz cumpleaños!'}</p>
-          ${item.videoUrl
-            ? (item.videoUrl.endsWith('.mp4')
-                ? `<video controls playsinline src="${item.videoUrl}"></video>`
-                : `<iframe class="embed-frame" height="360" src="${item.videoUrl}" allowfullscreen></iframe>`)
-            : `<p style="margin-top:1rem;color:var(--gold);">Aquí irá tu video de felicitaciones del 15.</p>`
+        const capsulas = item.capsulas || [];
+        let deseosDia8 = [];
+        try {
+          const raw = JSON.parse(localStorage.getItem('danna_deseos_dia8_2026') || '[]');
+          deseosDia8 = raw.filter(d => d && d.trim().length > 0);
+        } catch (e) {
+          deseosDia8 = [];
+        }
+
+        const deseosParaTorta = deseosDia8.length === 6
+          ? deseosDia8
+          : [
+              "Que este nuevo año te acerque cada día más a tus sueños en Criminalística .",
+              "Que nunca te falten viajes nuevos, tardes de sol y momentos para disfrutar como niña.",
+              "Que sigas conservando esa sonrisa única y esa chispa que alegra cualquier lugar.",
+              "Que tengas paz en cada noche y descanso en cada abrazo.",
+              "Que sigamos sumando recuerdos, música y nuestra noche de salsa pendiente.",
+              "Que este año sea el más feliz y luminoso de tu vida, Danna. ❤️"
+            ];
+
+        function normalizarVideoUrl(url) {
+          if (!url || url.includes('https://youtu.be/upEUpzEQtD8')) return { tipo: 'pendiente', src: '' };
+          const clean = url.trim();
+          if (/\.(mp4|mov|webm)(\?.*)?$/i.test(clean)) {
+            return { tipo: 'html5', src: clean };
           }
+          const ytMatch = clean.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+          if (ytMatch) {
+            return { tipo: 'iframe', src: `https://www.youtube.com/embed/${ytMatch[1]}?rel=0` };
+          }
+          const driveMatch = clean.match(/drive\.google\.com\/file\/d\/([^/]+)/);
+          if (driveMatch) {
+            return { tipo: 'iframe', src: `https://drive.google.com/file/d/${driveMatch[1]}/preview` };
+          }
+          return { tipo: 'iframe', src: clean };
+        }
+
+        cuerpo.innerHTML = `
+          <style>
+            @keyframes llamaTorta {
+              0%, 100% { transform: translateX(-50%) scale(1) rotate(-3deg); }
+              50% { transform: translateX(-50%) scale(1.12, 0.92) rotate(3deg); }
+            }
+            @keyframes humoSubiendo {
+              0% { opacity: 0.75; transform: translate(-50%, 0) scale(0.8); }
+              100% { opacity: 0; transform: translate(-50%, -22px) scale(1.6); }
+            }
+            .fases-nav {
+              display: grid;
+              grid-template-columns: repeat(4, 1fr);
+              gap: 0.45rem;
+              margin-bottom: 1.35rem;
+            }
+            .fase-pill {
+              padding: 0.5rem 0.35rem;
+              border-radius: 999px;
+              font-size: 0.74rem;
+              font-weight: 600;
+              text-align: center;
+              border: 1px solid rgba(255, 255, 255, 0.12);
+              background: rgba(255, 255, 255, 0.04);
+              color: var(--text-muted);
+              transition: all 0.3s ease;
+            }
+            .fase-pill.activa {
+              border-color: var(--gold);
+              background: rgba(243, 198, 119, 0.18);
+              color: var(--gold);
+              box-shadow: 0 0 14px rgba(243, 198, 119, 0.2);
+            }
+            .fase-pill.completada {
+              border-color: rgba(243, 198, 119, 0.45);
+              color: #fff6e5;
+              cursor: pointer;
+            }
+            .capsula-card {
+              background: rgba(255, 255, 255, 0.04);
+              border: 1px solid rgba(243, 198, 119, 0.24);
+              border-radius: 16px;
+              padding: 1rem 1.1rem;
+              cursor: pointer;
+              transition: all 0.3s ease;
+            }
+            .capsula-card:hover {
+              border-color: rgba(243, 198, 119, 0.6);
+              transform: translateY(-2px);
+            }
+            .capsula-card.abierta {
+              background: linear-gradient(145deg, rgba(243, 198, 119, 0.14), rgba(28, 22, 48, 0.88));
+              border-color: var(--gold);
+            }
+            .torta-escenario {
+              position: relative;
+              margin: 1.2rem auto 1rem;
+              padding: 1.4rem 1rem 1.2rem;
+              border-radius: 20px;
+              background: radial-gradient(circle at top, rgba(243, 198, 119, 0.14), rgba(14, 11, 28, 0.9) 75%);
+              border: 1px solid rgba(243, 198, 119, 0.3);
+              text-align: center;
+            }
+            .velas-torta-fila {
+              display: flex;
+              justify-content: center;
+              gap: 1.15rem;
+              margin-bottom: -4px;
+              position: relative;
+              z-index: 2;
+            }
+            .vela-torta {
+              position: relative;
+              width: 14px;
+              height: 40px;
+              background: repeating-linear-gradient(45deg, #fff8eb, #fff8eb 5px, #f2849e 5px, #f2849e 10px);
+              border-radius: 4px 4px 2px 2px;
+              cursor: pointer;
+              transition: transform 0.2s;
+            }
+            .vela-torta:hover { transform: scale(1.1); }
+            .vela-torta .llama {
+              position: absolute;
+              top: -21px;
+              left: 50%;
+              transform: translateX(-50%);
+              width: 12px;
+              height: 19px;
+              background: radial-gradient(circle at 50% 70%, #ffffff 0%, #fde047 45%, #f97316 90%, transparent 100%);
+              border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+              box-shadow: 0 0 14px #fbbf24, 0 0 26px rgba(245, 158, 11, 0.8);
+              animation: llamaTorta 1.1s infinite ease-in-out;
+            }
+            .vela-torta.apagada .llama { display: none; }
+            .vela-torta.apagada::after {
+              content: '☁';
+              position: absolute;
+              top: -22px;
+              left: 50%;
+              font-size: 0.85rem;
+              color: rgba(255, 255, 255, 0.65);
+              animation: humoSubiendo 1.2s ease-out forwards;
+            }
+            .pastel-cuerpo {
+              width: min(270px, 85%);
+              margin: 0 auto;
+            }
+            .pastel-piso-sup {
+              height: 36px;
+              width: 78%;
+              margin: 0 auto;
+              background: linear-gradient(180deg, #f9a8d4 0%, #f2849e 100%);
+              border-radius: 14px 14px 4px 4px;
+              border-bottom: 4px solid #fff6e5;
+              box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            }
+            .pastel-piso-inf {
+              height: 46px;
+              width: 100%;
+              background: linear-gradient(180deg, #f3c677 0%, #d99b38 100%);
+              border-radius: 12px 12px 16px 16px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              font-family: 'Playfair Display', serif;
+              font-weight: 700;
+              color: #241304;
+              font-size: 0.92rem;
+              letter-spacing: 0.04em;
+              box-shadow: 0 10px 24px rgba(0,0,0,0.45);
+            }
+            .modo-cine-box {
+              background: #06040f;
+              border: 1px solid rgba(243, 198, 119, 0.45);
+              border-radius: 18px;
+              padding: 1.1rem;
+              box-shadow: 0 0 40px rgba(243, 198, 119, 0.14);
+            }
+          </style>
+
+          <div class="fases-nav" id="fases-nav">
+            <div class="fase-pill activa" data-fase="1">1. Recuerdos</div>
+            <div class="fase-pill" data-fase="2">2. Deseos</div>
+            <div class="fase-pill" data-fase="3">3. Tu Video</div>
+            <div class="fase-pill" data-fase="4">4. Gran Cierre</div>
+          </div>
+
+          <div id="fase-contenedor"></div>
+          <canvas id="confeti-canvas" style="position: fixed; inset: 0; pointer-events: none; z-index: 80; display: none;"></canvas>
         `;
+
+        requestAnimationFrame(() => {
+          const contenedor = cuerpo.querySelector('#fase-contenedor');
+          const pills = cuerpo.querySelectorAll('.fase-pill');
+          const confetiCanvas = cuerpo.querySelector('#confeti-canvas');
+          let maxFaseDesbloqueada = 1;
+          let audioCtx = null;
+
+          function tocarAcorde(freqs) {
+            try {
+              if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+              if (audioCtx.state === 'suspended') audioCtx.resume();
+              freqs.forEach((f, idx) => {
+                const now = audioCtx.currentTime + idx * 0.09;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(f, now);
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.exponentialRampToValueAtTime(0.15, now + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.9);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.95);
+              });
+            } catch (e) {}
+          }
+
+          function lanzarConfeti() {
+            confetiCanvas.style.display = 'block';
+            confetiCanvas.width = window.innerWidth;
+            confetiCanvas.height = window.innerHeight;
+            const ctxConf = confetiCanvas.getContext('2d');
+            const colores = ['#f3c677', '#f2849e', '#ffffff', '#c084fc', '#fde047'];
+            const piezas = Array.from({ length: 120 }, () => ({
+              x: Math.random() * confetiCanvas.width,
+              y: -20 - Math.random() * 250,
+              w: Math.random() * 8 + 5,
+              h: Math.random() * 5 + 3,
+              vy: Math.random() * 3.2 + 2,
+              vx: (Math.random() - 0.5) * 2.4,
+              rot: Math.random() * Math.PI * 2,
+              vrot: (Math.random() - 0.5) * 0.14,
+              color: colores[Math.floor(Math.random() * colores.length)]
+            }));
+
+            let frames = 0;
+            function animarConfeti() {
+              if (!modal.classList.contains('active') || frames > 240) {
+                ctxConf.clearRect(0, 0, confetiCanvas.width, confetiCanvas.height);
+                confetiCanvas.style.display = 'none';
+                return;
+              }
+              frames++;
+              ctxConf.clearRect(0, 0, confetiCanvas.width, confetiCanvas.height);
+              piezas.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.rot += p.vrot;
+                ctxConf.save();
+                ctxConf.translate(p.x, p.y);
+                ctxConf.rotate(p.rot);
+                ctxConf.fillStyle = p.color;
+                ctxConf.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                ctxConf.restore();
+              });
+              requestAnimationFrame(animarConfeti);
+            }
+            animarConfeti();
+          }
+
+          function actualizarBarraFases(faseActual) {
+            pills.forEach(p => {
+              const f = Number(p.dataset.fase);
+              p.classList.remove('activa', 'completada');
+              if (f === faseActual) p.classList.add('activa');
+              else if (f <= maxFaseDesbloqueada) p.classList.add('completada');
+            });
+          }
+
+          pills.forEach(p => {
+            p.addEventListener('click', () => {
+              const f = Number(p.dataset.fase);
+              if (f <= maxFaseDesbloqueada) renderFase(f);
+            });
+          });
+
+          function renderFase(num) {
+            maxFaseDesbloqueada = Math.max(maxFaseDesbloqueada, num);
+            actualizarBarraFases(num);
+
+            // FASE 1: El Eco de los 8 Días
+            if (num === 1) {
+              let abiertas = new Set();
+              contenedor.innerHTML = `
+                <p class="carta-texto" style="margin-bottom: 1rem;">
+                  Hoy por fin es <strong>15 de diciembre</strong>, Danna. Antes de abrir tu regalo principal, toca estas cuatro cápsulas que resumen todo el camino hasta hoy:
+                </p>
+                <div id="capsulas-lista" style="display: flex; flex-direction: column; gap: 0.75rem;"></div>
+                <div style="text-align: center; margin-top: 1.2rem;">
+                  <button id="btn-ir-fase2" class="btn-estrella" style="display: none; padding: 0.8rem 1.4rem; font-size: 0.96rem;">
+                    🎂 Continuar a tu torta de cumpleaños ✨
+                  </button>
+                </div>
+              `;
+
+              const lista = contenedor.querySelector('#capsulas-lista');
+              const btnNext = contenedor.querySelector('#btn-ir-fase2');
+
+              capsulas.forEach((cap, i) => {
+                const div = document.createElement('div');
+                div.className = 'capsula-card';
+                div.innerHTML = `
+                  <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-family: 'Playfair Display', serif; color: var(--gold); font-size: 1.05rem; font-weight: 700;">${cap.titulo}</span>
+                    <span class="cap-icon" style="font-size: 0.82rem; color: var(--text-muted);">Tocar ✨</span>
+                  </div>
+                  <p class="cap-texto" style="display: none; margin-top: 0.6rem; color: #f3eef9; font-size: 0.94rem; line-height: 1.6;">${cap.texto}</p>
+                `;
+                div.addEventListener('click', () => {
+                  if (!abiertas.has(i)) {
+                    abiertas.add(i);
+                    div.classList.add('abierta');
+                    div.querySelector('.cap-icon').textContent = '✓';
+                    div.querySelector('.cap-texto').style.display = 'block';
+                    tocarAcorde([523.25 + i * 65]);
+                    if (abiertas.size === capsulas.length) {
+                      btnNext.style.display = 'inline-block';
+                    }
+                  }
+                });
+                lista.appendChild(div);
+              });
+
+              btnNext.addEventListener('click', () => renderFase(2));
+            }
+
+            // FASE 2: La Torta y sus 6 Deseos
+            if (num === 2) {
+              let apagadas = new Set();
+              contenedor.innerHTML = `
+                <p class="carta-texto" style="text-align: center; margin-bottom: 0.6rem;">
+                  ${deseosDia8.length === 6
+                    ? 'Aquí están los <strong>6 deseos</strong> que escribiste anoche. Pídelos con el corazón y sopla las 6 velas:'
+                    : 'Seis velas encendidas para tus <strong>22 años</strong>. Léelos con calma y sopla cada llama:'}
+                </p>
+
+                <div class="torta-escenario">
+                  <div class="velas-torta-fila" id="velas-torta-fila"></div>
+                  <div class="pastel-cuerpo">
+                    <div class="pastel-piso-sup"></div>
+                    <div class="pastel-piso-inf">¡Feliz Cumple, Danna! 🎂</div>
+                  </div>
+                  <button id="btn-soplar-todas" class="btn-estrella" style="margin-top: 1.1rem; font-size: 0.88rem;">
+                    🌬️ Soplar las 6 velas
+                  </button>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.65rem; margin-top: 0.9rem;">
+                  ${deseosParaTorta.map((d, idx) => `
+                    <div style="padding: 0.7rem 0.85rem; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(243,198,119,0.2); font-size: 0.86rem; line-height: 1.45;">
+                      <strong style="color: var(--gold);">🕯️ Deseo #${idx + 1}:</strong> <span style="color: #efe9f7;">${d}</span>
+                    </div>
+                  `).join('')}
+                </div>
+
+                <div style="text-align: center; margin-top: 1.2rem;">
+                  <button id="btn-ir-fase3" class="btn-estrella" style="display: none; padding: 0.85rem 1.5rem; font-size: 0.98rem;">
+                    🎬 Abrir tu regalo principal ✨
+                  </button>
+                </div>
+              `;
+
+              const fila = contenedor.querySelector('#velas-torta-fila');
+              const btnSoplar = contenedor.querySelector('#btn-soplar-todas');
+              const btnNext = contenedor.querySelector('#btn-ir-fase3');
+              const velasEls = [];
+
+              function apagarVela(idx) {
+                if (apagadas.has(idx)) return;
+                apagadas.add(idx);
+                velasEls[idx].classList.add('apagada');
+                if (apagadas.size === 6) {
+                  btnSoplar.style.display = 'none';
+                  btnNext.style.display = 'inline-block';
+                  tocarAcorde([523.25, 659.25, 783.99, 1046.50]);
+                  mostrarToast('¡Deseos pedidos! Ahora abre tu regalo principal ✨');
+                }
+              }
+
+              for (let i = 0; i < 6; i++) {
+                const v = document.createElement('div');
+                v.className = 'vela-torta';
+                v.title = `Toca para soplar la vela #${i + 1}`;
+                v.innerHTML = `<div class="llama"></div>`;
+                v.addEventListener('click', () => {
+                  tocarAcorde([440 + i * 40]);
+                  apagarVela(i);
+                });
+                fila.appendChild(v);
+                velasEls.push(v);
+              }
+
+              btnSoplar.addEventListener('click', () => {
+                for (let i = 0; i < 6; i++) {
+                  setTimeout(() => apagarVela(i), i * 130);
+                }
+              });
+
+              btnNext.addEventListener('click', () => renderFase(3));
+            }
+
+            // FASE 3: Función Especial (Modo Cine)
+            if (num === 3) {
+              const media = normalizarVideoUrl(item.videoUrl);
+              contenedor.innerHTML = `
+                <p class="carta-texto" style="margin-bottom: 1rem;">${item.introVideo || ''}</p>
+                <div class="modo-cine-box">
+                  ${media.tipo === 'html5'
+                    ? `<video id="video-cumple-final" controls playsinline preload="metadata" src="${media.src}" style="margin-top: 0; max-height: 460px; background: #000;"></video>`
+                    : media.tipo === 'iframe'
+                      ? `<iframe class="embed-frame" height="360" src="${media.src}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen style="margin-top: 0;"></iframe>`
+                      : `<p style="color: var(--gold); text-align: center; padding: 1.5rem;">Pega el enlace de tu video en <code>videoUrl</code> dentro de <code>dia: 9</code>.</p>`
+                  }
+                </div>
+                <div style="text-align: center; margin-top: 1.25rem;">
+                  <button id="btn-ir-fase4" class="btn-estrella" style="padding: 0.85rem 1.5rem; font-size: 0.98rem;">
+                    ✨ Continuar al gran cierre ✨
+                  </button>
+                </div>
+              `;
+
+              const btnNext = contenedor.querySelector('#btn-ir-fase4');
+              const videoEl = contenedor.querySelector('#video-cumple-final');
+              if (videoEl) {
+                videoEl.addEventListener('ended', () => {
+                  btnNext.style.background = 'var(--gold)';
+                  btnNext.style.color = '#140f26';
+                  mostrarToast('¡Ahora toca el botón para abrir el gran cierre! 🎉');
+                });
+              }
+
+              btnNext.addEventListener('click', () => renderFase(4));
+            }
+
+            // FASE 4: Gran Cierre, Confeti y Pase Oficial
+            if (num === 4) {
+              tocarAcorde([523.25, 659.25, 783.99, 1046.50]);
+              lanzarConfeti();
+              contenedor.innerHTML = `
+                <div style="text-align: center; padding: 0.5rem 0 1rem;">
+                  <div style="font-size: 2.3rem; margin-bottom: 0.4rem;">🎂🥂✨</div>
+                  <h3 style="font-family: 'Playfair Display', serif; font-size: 1.65rem; color: var(--gold); margin-bottom: 0.9rem;">
+                    ¡Felices 22 Años, Danna!
+                  </h3>
+                  <div class="poema-box" style="font-style: normal; font-size: 1.02rem; line-height: 1.75; text-align: center;">
+                    ${item.cartaFinal || ''}
+                  </div>
+                </div>
+
+                <div class="cupon-premio" style="display: block; margin-top: 0.5rem;">
+                  <h3 style="color: var(--gold); margin-bottom: 0.45rem;">${item.valeTitulo || '🎟️ Vale de Cumpleaños'}</h3>
+                  <p style="line-height: 1.6;">${item.valeDetalle || ''}</p>
+                </div>
+
+                <div style="text-align: center; margin-top: 1.25rem;">
+                  <button id="btn-mas-confeti" class="btn-estrella" style="padding: 0.7rem 1.3rem;">
+                    🎉 ¡Celebrar con más confeti!
+                  </button>
+                </div>
+              `;
+
+              contenedor.querySelector('#btn-mas-confeti').addEventListener('click', () => {
+                tocarAcorde([523.25, 659.25, 783.99, 1046.50]);
+                lanzarConfeti();
+              });
+            }
+          }
+
+          renderFase(1);
+        });
       }
 
       modal.classList.add('active');
