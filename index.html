@@ -1936,7 +1936,7 @@ cada vez que sonreías.`,
             ];
 
         function normalizarVideoUrl(url) {
-          if (!url || url.includes('https://youtu.be/upEUpzEQtD8')) return { tipo: 'pendiente', src: '' };
+         if (!url || url.includes('PEGA_AQUI')) return { tipo: 'pendiente', src: '' };
           const clean = url.trim();
           if (/\.(mp4|mov|webm)(\?.*)?$/i.test(clean)) {
             return { tipo: 'html5', src: clean };
